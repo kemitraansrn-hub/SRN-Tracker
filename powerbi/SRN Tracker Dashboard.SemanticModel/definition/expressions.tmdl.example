@@ -1,0 +1,52 @@
+expression BaseUrl = "http://srn.test" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 18e23615-d7c1-4746-be94-5a0489ed0c9a
+	queryGroup: Parameter
+
+	annotation PBI_ResultType = Text
+
+expression ApiKey = "ISI_API_KEY_DI_SINI" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 23d015f8-2374-4c70-ab39-c299d0cbe5b6
+	queryGroup: Parameter
+
+	annotation PBI_ResultType = Text
+
+expression fnApiTabel =
+		(path as text, kolom as list, optional berhalaman as nullable logical) as table =>
+		let
+		    UkuranHalaman = 5000,
+		    Ambil = (q as record) as list =>
+		        Json.Document(
+		            Web.Contents(
+		                BaseUrl,
+		                [
+		                    RelativePath = "api/powerbi/" & path,
+		                    Query = q,
+		                    Headers = [#"X-API-KEY" = ApiKey, Accept = "application/json"]
+		                ]
+		            )
+		        ),
+		    Baris =
+		        if berhalaman = true then
+		            List.Combine(
+		                List.Generate(
+		                    () => [hal = 1, data = Ambil([page = "1", per_page = Text.From(UkuranHalaman)])],
+		                    each List.Count([data]) > 0,
+		                    each [
+		                        hal = [hal] + 1,
+		                        data =
+		                            if List.Count([data]) < UkuranHalaman then {}
+		                            else Ambil([page = Text.From([hal] + 1), per_page = Text.From(UkuranHalaman)])
+		                    ],
+		                    each [data]
+		                )
+		            )
+		        else
+		            Ambil([]),
+		    Tabel = Table.FromRecords(Baris, kolom, MissingField.UseNull)
+		in
+		    Tabel
+	lineageTag: 5182760b-4a18-4ee7-a1cf-3074ffbbb064
+	queryGroup: Fungsi
+
+	annotation PBI_ResultType = Function
+

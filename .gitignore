@@ -27,3 +27,10 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Power BI (powerbi/): file berisi API key & cache lokal jangan ikut ke GitHub.
+# Salin expressions.tmdl.example -> expressions.tmdl lalu isi ApiKey di Power BI Desktop.
+/powerbi/**/definition/expressions.tmdl
+/powerbi/**/.pbi/localSettings.json
+/powerbi/**/.pbi/cache.abf
+/powerbi/*.pbix

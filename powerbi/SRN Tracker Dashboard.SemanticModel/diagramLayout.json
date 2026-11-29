@@ -1,0 +1,154 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1838.5656361030908,
+            "y": 422.92669242657064
+          },
+          "nodeIndex": "Ukuran",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1346.654795304195,
+            "y": 717.49177303093848
+          },
+          "nodeIndex": "KAE",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 542.16406455417587
+          },
+          "nodeIndex": "Kalender",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1604.5656361030908,
+            "y": 392.80684420146724
+          },
+          "nodeIndex": "Mitra",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 622.38045575153285,
+            "y": 577.91899020622134
+          },
+          "nodeIndex": "Omset Bulanan Info",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 336.97660795052252,
+            "y": 306.385031689486
+          },
+          "nodeIndex": "Omset Harian",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1046.9232294935562,
+            "y": 239.66799387592573
+          },
+          "nodeIndex": "Penjualan Produk",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1333.9651547860633,
+            "y": -50
+          },
+          "nodeIndex": "Produk",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 787.99421548965972,
+            "y": 58.901207410504867
+          },
+          "nodeIndex": "Segmen",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1193.2235890364332,
+            "y": 895.85338485314128
+          },
+          "nodeIndex": "Target KAE",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 907.81742318101556,
+            "y": 593.28265854248548
+          },
+          "nodeIndex": "Target Mitra",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

@@ -1,0 +1,101 @@
+table Kalender
+	lineageTag: f3fb2a0e-1477-4f08-a913-71859236826a
+	dataCategory: Time
+
+	column Tanggal
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: dee6a946-a91b-4509-9cef-6696c8142646
+		summarizeBy: none
+		sourceColumn: [Tanggal]
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Tahun
+		dataType: int64
+		formatString: 0
+		lineageTag: b69cf2b6-5688-4072-a506-b47feccdbee7
+		summarizeBy: none
+		sourceColumn: [Tahun]
+
+	column 'Bulan No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fd303921-a91f-4c5b-ae76-cd2abc2e27a4
+		summarizeBy: none
+		sourceColumn: [Bulan No]
+
+	column Bulan
+		dataType: string
+		lineageTag: 98c73076-d1d6-4c4c-9c6b-16e7221b6cf3
+		summarizeBy: none
+		sourceColumn: [Bulan]
+		sortByColumn: 'Bulan No'
+
+	column 'Awal Bulan'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 8737a803-b409-466d-8632-8ab273468791
+		summarizeBy: none
+		sourceColumn: [Awal Bulan]
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Bulan Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ccce6840-47b0-4608-8b71-a00021859453
+		summarizeBy: none
+		sourceColumn: [Bulan Key]
+
+	column 'Bulan Tahun'
+		dataType: string
+		lineageTag: 6955f70d-e9b5-42b0-80f8-bf73109434c1
+		summarizeBy: none
+		sourceColumn: [Bulan Tahun]
+		sortByColumn: 'Bulan Key'
+
+	column 'Label Bulan'
+		dataType: string
+		lineageTag: 20dc56e2-c34c-43a2-86e7-dc6135fd7761
+		summarizeBy: none
+		sourceColumn: [Label Bulan]
+		sortByColumn: 'Bulan Key'
+
+	column 'Hari Ke'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 115d1b56-bbda-4049-abf6-ef5b37d1c02d
+		summarizeBy: none
+		sourceColumn: [Hari Ke]
+
+	partition Kalender = calculated
+		mode: import
+		source =
+				VAR _min = MIN ( 'Omset Bulanan Info'[bulan] )
+				VAR _max = EOMONTH ( MAX ( MAX ( 'Omset Bulanan Info'[bulan] ), MAX ( 'Target Mitra'[bulan] ) ), 0 )
+				VAR _bulanIni = DATE ( YEAR ( TODAY () ), MONTH ( TODAY () ), 1 )
+				VAR _dasar = SELECTCOLUMNS ( CALENDAR ( _min, _max ), "Tanggal", [Date] )
+				RETURN
+				    ADDCOLUMNS (
+				        _dasar,
+				        "Tahun", YEAR ( [Tanggal] ),
+				        "Bulan No", MONTH ( [Tanggal] ),
+				        "Bulan", SWITCH ( MONTH ( [Tanggal] ), 1, "Jan", 2, "Feb", 3, "Mar", 4, "Apr", 5, "Mei", 6, "Jun", 7, "Jul", 8, "Agu", 9, "Sep", 10, "Okt", 11, "Nov", 12, "Des" ),
+				        "Awal Bulan", DATE ( YEAR ( [Tanggal] ), MONTH ( [Tanggal] ), 1 ),
+				        "Bulan Key", YEAR ( [Tanggal] ) * 100 + MONTH ( [Tanggal] ),
+				        "Bulan Tahun", SWITCH ( MONTH ( [Tanggal] ), 1, "Jan", 2, "Feb", 3, "Mar", 4, "Apr", 5, "Mei", 6, "Jun", 7, "Jul", 8, "Agu", 9, "Sep", 10, "Okt", 11, "Nov", 12, "Des" ) & " " & YEAR ( [Tanggal] ),
+				        "Label Bulan", IF (
+				            DATE ( YEAR ( [Tanggal] ), MONTH ( [Tanggal] ), 1 ) = _bulanIni,
+				            "Bulan Ini",
+				            SWITCH ( MONTH ( [Tanggal] ), 1, "Jan", 2, "Feb", 3, "Mar", 4, "Apr", 5, "Mei", 6, "Jun", 7, "Jul", 8, "Agu", 9, "Sep", 10, "Okt", 11, "Nov", 12, "Des" ) & " " & YEAR ( [Tanggal] )
+				        ),
+				        "Hari Ke", DAY ( [Tanggal] )
+				    )
+
+	annotation PBI_Id = kalender
+

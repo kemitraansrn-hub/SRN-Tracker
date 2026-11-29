@@ -1,0 +1,26 @@
+table KAE
+	lineageTag: 139d85dd-868e-4f1b-b838-1909be198503
+
+	column kae_code
+		dataType: string
+		lineageTag: 1c315c5e-d517-4467-b71b-698304b90a16
+		summarizeBy: none
+		sourceColumn: kae_code
+
+	column kae_nama
+		dataType: string
+		lineageTag: 6f6e51ba-7097-422d-a992-4e8c961437ab
+		summarizeBy: none
+		sourceColumn: kae_nama
+
+	partition KAE = m
+		mode: import
+		source =
+				let
+				    Sumber = fnApiTabel("kae", {"kae_code", "kae_nama"}, false),
+				    Tipe = Table.TransformColumnTypes(Sumber, {{"kae_code", type text}, {"kae_nama", type text}}, "en-US")
+				in
+				    Tipe
+
+	annotation PBI_ResultType = Table
+

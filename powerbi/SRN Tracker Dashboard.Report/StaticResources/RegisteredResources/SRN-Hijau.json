@@ -1,0 +1,132 @@
+{
+  "name": "SRN Hijau",
+  "dataColors": [
+    "#00A6EC",
+    "#EE9022",
+    "#0B4F7A",
+    "#7CCBF2",
+    "#F7C48A",
+    "#5C8FB0",
+    "#B9E3F7",
+    "#C46E12",
+    "#A3ACA7",
+    "#2D7FB8",
+    "#FBDDB8",
+    "#06324F",
+    "#4FB8EE",
+    "#F4A955",
+    "#8FB3CC",
+    "#D5EEFA",
+    "#9C5A0E",
+    "#C9D3DA",
+    "#1E90C8",
+    "#FCE6CC",
+    "#3E6E8E",
+    "#E07B10",
+    "#E6EEF3",
+    "#04263C"
+  ],
+  "foreground": "#1A1A1A",
+  "foregroundNeutralSecondary": "#8A8F8C",
+  "foregroundNeutralTertiary": "#B9BEBB",
+  "background": "#FFFFFF",
+  "backgroundLight": "#F4F7F9",
+  "backgroundNeutral": "#E2E8EE",
+  "tableAccent": "#00A6EC",
+  "good": "#12805C",
+  "neutral": "#D98E04",
+  "bad": "#E5484D",
+  "maximum": "#0B4F7A",
+  "center": "#00A6EC",
+  "minimum": "#E3F4FC",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 26,
+      "color": "#1A1A1A"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13,
+      "color": "#1A1A1A"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 11,
+      "color": "#1A1A1A"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#5F6662"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E2E8EE"
+              }
+            },
+            "radius": 14
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#1A1A1A"
+              }
+            },
+            "fontSize": 13,
+            "bold": true
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F4F7F9"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F4F7F9"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

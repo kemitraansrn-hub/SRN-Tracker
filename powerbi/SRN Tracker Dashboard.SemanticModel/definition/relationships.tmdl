@@ -1,0 +1,64 @@
+relationship rel_omset_harian_kalender
+	fromColumn: 'Omset Harian'.tanggal
+	toColumn: Kalender.Tanggal
+
+relationship rel_penjualan_produk_kalender
+	fromColumn: 'Penjualan Produk'.bulan
+	toColumn: Kalender.Tanggal
+
+relationship rel_target_mitra_kalender
+	fromColumn: 'Target Mitra'.bulan
+	toColumn: Kalender.Tanggal
+
+relationship rel_target_kae_kalender
+	fromColumn: 'Target KAE'.bulan
+	toColumn: Kalender.Tanggal
+
+relationship rel_omset_bulanan_info_kalender
+	fromColumn: 'Omset Bulanan Info'.bulan
+	toColumn: Kalender.Tanggal
+
+relationship rel_omset_harian_mitra
+	fromColumn: 'Omset Harian'.mitra_id
+	toColumn: Mitra.mitra_id
+
+relationship rel_omset_harian_segmen
+	fromColumn: 'Omset Harian'.segmen
+	toColumn: Segmen.segmen
+
+relationship rel_penjualan_produk_mitra
+	fromColumn: 'Penjualan Produk'.mitra_id
+	toColumn: Mitra.mitra_id
+
+relationship rel_penjualan_produk_segmen
+	fromColumn: 'Penjualan Produk'.segmen
+	toColumn: Segmen.segmen
+
+relationship rel_target_mitra_mitra
+	fromColumn: 'Target Mitra'.mitra_id
+	toColumn: Mitra.mitra_id
+
+relationship rel_target_mitra_segmen
+	fromColumn: 'Target Mitra'.segmen
+	toColumn: Segmen.segmen
+
+relationship rel_omset_harian_kae
+	fromColumn: 'Omset Harian'.kae_code
+	toColumn: KAE.kae_code
+
+relationship rel_penjualan_produk_kae
+	fromColumn: 'Penjualan Produk'.kae_code
+	toColumn: KAE.kae_code
+
+relationship rel_target_mitra_kae
+	fromColumn: 'Target Mitra'.kae_code
+	toColumn: KAE.kae_code
+
+relationship rel_target_kae_kae
+	fromColumn: 'Target KAE'.kae_code
+	toColumn: KAE.kae_code
+
+relationship rel_penjualan_produk_produk
+	fromColumn: 'Penjualan Produk'.produk_id
+	toColumn: Produk.produk_id
+

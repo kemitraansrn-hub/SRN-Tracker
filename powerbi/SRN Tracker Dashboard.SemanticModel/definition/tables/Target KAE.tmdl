@@ -1,0 +1,50 @@
+table 'Target KAE'
+	lineageTag: 13ff494a-fba6-4d9e-a656-5e66355799b0
+
+	column bulan
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 54703992-cfb5-4727-8113-7055555ca1f9
+		summarizeBy: none
+		sourceColumn: bulan
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column level
+		dataType: string
+		lineageTag: f36d80c5-b36f-4395-b896-32f355c77168
+		summarizeBy: none
+		sourceColumn: level
+
+	column kae_code
+		dataType: string
+		isHidden
+		lineageTag: e4b0bdbc-dea5-47e9-a9ae-115bea1e919e
+		summarizeBy: none
+		sourceColumn: kae_code
+
+	column kae_nama
+		dataType: string
+		lineageTag: abe870f3-6e5f-409d-a877-cb53f204ae7e
+		summarizeBy: none
+		sourceColumn: kae_nama
+
+	column target
+		dataType: double
+		formatString: #,0
+		lineageTag: 25e9bde7-7c04-4a2c-9946-a0aaab2466ac
+		summarizeBy: sum
+		sourceColumn: target
+
+	partition 'Target KAE' = m
+		mode: import
+		source =
+				let
+				    Sumber = fnApiTabel("target-kae", {"bulan", "level", "kae_code", "kae_nama", "target"}, false),
+				    Tipe = Table.TransformColumnTypes(Sumber, {{"bulan", type date}, {"level", type text}, {"kae_code", type text}, {"kae_nama", type text}, {"target", type number}}, "en-US")
+				in
+				    Tipe
+
+	annotation PBI_ResultType = Table
+

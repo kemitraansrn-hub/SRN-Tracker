@@ -1,0 +1,74 @@
+table 'Omset Harian'
+	lineageTag: 097bb526-a57b-4530-b318-a31177c293aa
+
+	column tanggal
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: cf739010-b54d-49cd-ba82-1f2ab5553974
+		summarizeBy: none
+		sourceColumn: tanggal
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column mitra_id
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 73faa133-6ac4-4dd4-800b-59cc9a24d8be
+		summarizeBy: none
+		sourceColumn: mitra_id
+
+	column kae_code
+		dataType: string
+		isHidden
+		lineageTag: 4d985c1a-7a0f-44d3-8e07-8ea401985552
+		summarizeBy: none
+		sourceColumn: kae_code
+
+	column segmen
+		dataType: string
+		isHidden
+		lineageTag: 66d6a204-196c-46ea-a3ad-17cd9e6b9be0
+		summarizeBy: none
+		sourceColumn: segmen
+
+	column jumlah_order
+		dataType: int64
+		formatString: #,0
+		lineageTag: 596f0ec6-bcf2-4574-bbdb-32612c4d4542
+		summarizeBy: sum
+		sourceColumn: jumlah_order
+
+	column qty
+		dataType: int64
+		formatString: #,0
+		lineageTag: 6dbdd219-2447-4c79-a36b-508780478efb
+		summarizeBy: sum
+		sourceColumn: qty
+
+	column omset
+		dataType: double
+		formatString: #,0
+		lineageTag: cb77f3ba-9859-4018-a129-60ed411767c4
+		summarizeBy: sum
+		sourceColumn: omset
+
+	column diskon
+		dataType: double
+		formatString: #,0
+		lineageTag: 7a3bbc91-57be-49b1-9477-725102b476a8
+		summarizeBy: sum
+		sourceColumn: diskon
+
+	partition 'Omset Harian' = m
+		mode: import
+		source =
+				let
+				    Sumber = fnApiTabel("omset-harian", {"tanggal", "mitra_id", "kae_code", "segmen", "jumlah_order", "qty", "omset", "diskon"}, true),
+				    Tipe = Table.TransformColumnTypes(Sumber, {{"tanggal", type date}, {"mitra_id", Int64.Type}, {"kae_code", type text}, {"segmen", type text}, {"jumlah_order", Int64.Type}, {"qty", Int64.Type}, {"omset", type number}, {"diskon", type number}}, "en-US")
+				in
+				    Tipe
+
+	annotation PBI_ResultType = Table
+

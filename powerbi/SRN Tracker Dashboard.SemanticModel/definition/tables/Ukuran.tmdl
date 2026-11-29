@@ -1,0 +1,460 @@
+table Ukuran
+	lineageTag: 97a764c5-571b-4e9e-8504-18943a4fd642
+
+	measure 'Total Omset' = SUM ( 'Omset Harian'[omset] )
+		formatString: #,0
+		displayFolder: Penjualan
+		lineageTag: ebb9f949-2d40-4cfc-b582-cbac216f408d
+
+	measure 'Jumlah Order' = SUM ( 'Omset Harian'[jumlah_order] )
+		formatString: #,0
+		displayFolder: Penjualan
+		lineageTag: 2c2b30cf-ed8e-4038-bbb5-afa4f136a5fe
+
+	measure 'Qty Terjual' = SUM ( 'Omset Harian'[qty] )
+		formatString: #,0
+		displayFolder: Penjualan
+		lineageTag: a067e3c6-8e38-45d1-b541-2913464a4dd8
+
+	measure 'Mitra Belanja' = DISTINCTCOUNT ( 'Omset Harian'[mitra_id] )
+		formatString: #,0
+		displayFolder: Penjualan
+		lineageTag: 79d1fed0-dd30-4cf9-b16b-da5ed7a05ed5
+
+	measure 'Rata-rata per Order' = DIVIDE ( [Total Omset], [Jumlah Order] )
+		formatString: #,0
+		displayFolder: Penjualan
+		lineageTag: 3fbe13cb-2b20-4eb4-b0bd-e6067d46a5fb
+
+	measure 'Mitra Terdaftar' = COUNTROWS ( Mitra )
+		formatString: #,0
+		displayFolder: Penjualan
+		lineageTag: 261fa6cc-bf6d-44dc-a9c2-5425acc4864c
+
+	measure '_Batas Hari MTD' =
+			-- Kalau yang dipilih 1 bulan dan bulan itu masih berjalan (data terakhir
+			-- di tengah bulan), bulan lalu dipotong ke tanggal yang sama. Kalau tidak, 31.
+			-- Sama dengan Dashboard website: bulan berjalan dibanding bulan lalu s.d. tanggal HARI INI (WIB).
+			VAR _today = INT ( UTCNOW () + 7 / 24 )
+			VAR _min = MIN ( Kalender[Tanggal] )
+			VAR _max = MAX ( Kalender[Tanggal] )
+			RETURN
+			    IF ( EOMONTH ( _min, 0 ) = EOMONTH ( _max, 0 ) && _today >= _min && _today <= _max, DAY ( _today ), 31 )
+		formatString: 0
+		isHidden
+		displayFolder: Pembanding Bulan Lalu
+		lineageTag: 676c7b65-078a-45d1-921c-a1b9c36ac484
+
+	measure 'Total Omset Bulan Lalu' =
+			VAR _cap = [_Batas Hari MTD]
+			RETURN
+			    CALCULATE ( [Total Omset], DATEADD ( Kalender[Tanggal], -1, MONTH ), Kalender[Hari Ke] <= _cap )
+		formatString: #,0
+		displayFolder: Pembanding Bulan Lalu
+		lineageTag: 7dd7eda7-b490-4d46-96da-0f14a78aef78
+
+	measure 'Jumlah Order Bulan Lalu' =
+			VAR _cap = [_Batas Hari MTD]
+			RETURN
+			    CALCULATE ( [Jumlah Order], DATEADD ( Kalender[Tanggal], -1, MONTH ), Kalender[Hari Ke] <= _cap )
+		formatString: #,0
+		displayFolder: Pembanding Bulan Lalu
+		lineageTag: 2ef37eb6-66d8-4ce1-a419-6cc42ec07fb6
+
+	measure 'Mitra Belanja Bulan Lalu' =
+			VAR _cap = [_Batas Hari MTD]
+			RETURN
+			    CALCULATE ( [Mitra Belanja], DATEADD ( Kalender[Tanggal], -1, MONTH ), Kalender[Hari Ke] <= _cap )
+		formatString: #,0
+		displayFolder: Pembanding Bulan Lalu
+		lineageTag: fe6d37cd-6e7a-4dd8-9ab6-bf098a58dfda
+
+	measure 'Rata-rata per Order Bulan Lalu' = DIVIDE ( [Total Omset Bulan Lalu], [Jumlah Order Bulan Lalu] )
+		formatString: #,0
+		displayFolder: Pembanding Bulan Lalu
+		lineageTag: 9784e87e-15e3-423f-979b-4c5b7aff5ac5
+
+	measure 'Omset MoM %' =
+			-- Sama dengan Dashboard website: bulan ini = order + parsial, bulan lalu = order.
+			VAR _ini = [Omset Real]
+			VAR _lalu = [Total Omset Bulan Lalu]
+			RETURN
+			    IF ( ISBLANK ( _ini ) || ISBLANK ( _lalu ), BLANK (), DIVIDE ( _ini - _lalu, _lalu ) )
+		formatString: 0.0%
+		displayFolder: Pembanding Bulan Lalu
+		lineageTag: aa5b82ae-243d-40ba-a611-acf41a418313
+
+	measure 'Label MoM Omset' =
+			VAR p = [Omset MoM %]
+			RETURN
+			    IF ( ISBLANK ( p ), "– vs bln lalu", IF ( p >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( p ), "0.0%" ) & " vs bln lalu" )
+		displayFolder: Pembanding Bulan Lalu
+		lineageTag: f7619e29-c0ef-4ac1-b2cd-c1a04e0b2ddc
+
+	measure 'Warna MoM Omset' =
+			VAR p = [Omset MoM %]
+			RETURN
+			    IF ( ISBLANK ( p ), "#8A8F8C", IF ( p >= 0, "#12805C", "#E5484D" ) )
+		displayFolder: Pembanding Bulan Lalu
+		lineageTag: dafaea55-5050-43ee-9711-f1e25c288e42
+
+	measure 'Order MoM %' =
+			VAR _ini = [Jumlah Order]
+			VAR _lalu = [Jumlah Order Bulan Lalu]
+			RETURN
+			    IF ( ISBLANK ( _ini ) || ISBLANK ( _lalu ), BLANK (), DIVIDE ( _ini - _lalu, _lalu ) )
+		formatString: 0.0%
+		displayFolder: Pembanding Bulan Lalu
+		lineageTag: 35db1493-5b15-4564-95e6-49fd0dff4333
+
+	measure 'Label MoM Order' =
+			VAR p = [Order MoM %]
+			RETURN
+			    IF ( ISBLANK ( p ), "– vs bln lalu", IF ( p >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( p ), "0.0%" ) & " vs bln lalu" )
+		displayFolder: Pembanding Bulan Lalu
+		lineageTag: 4380426f-38dd-4b76-ab91-8fc77d767035
+
+	measure 'Warna MoM Order' =
+			VAR p = [Order MoM %]
+			RETURN
+			    IF ( ISBLANK ( p ), "#8A8F8C", IF ( p >= 0, "#12805C", "#E5484D" ) )
+		displayFolder: Pembanding Bulan Lalu
+		lineageTag: 47ffdf05-c41d-4e1a-baa7-267b18cfd0af
+
+	measure 'Mitra MoM %' =
+			VAR _ini = [Mitra Belanja]
+			VAR _lalu = [Mitra Belanja Bulan Lalu]
+			RETURN
+			    IF ( ISBLANK ( _ini ) || ISBLANK ( _lalu ), BLANK (), DIVIDE ( _ini - _lalu, _lalu ) )
+		formatString: 0.0%
+		displayFolder: Pembanding Bulan Lalu
+		lineageTag: 6d77816b-528f-401d-8561-d12c062973af
+
+	measure 'Label MoM Mitra' =
+			VAR p = [Mitra MoM %]
+			RETURN
+			    IF ( ISBLANK ( p ), "– vs bln lalu", IF ( p >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( p ), "0.0%" ) & " vs bln lalu" )
+		displayFolder: Pembanding Bulan Lalu
+		lineageTag: 9675a7c1-0406-4fef-a317-b6ac684094da
+
+	measure 'Warna MoM Mitra' =
+			VAR p = [Mitra MoM %]
+			RETURN
+			    IF ( ISBLANK ( p ), "#8A8F8C", IF ( p >= 0, "#12805C", "#E5484D" ) )
+		displayFolder: Pembanding Bulan Lalu
+		lineageTag: 8a77e10b-0419-4655-b7cc-fdf84abd0507
+
+	measure 'AOV MoM %' =
+			VAR _ini = [Rata-rata per Order]
+			VAR _lalu = [Rata-rata per Order Bulan Lalu]
+			RETURN
+			    IF ( ISBLANK ( _ini ) || ISBLANK ( _lalu ), BLANK (), DIVIDE ( _ini - _lalu, _lalu ) )
+		formatString: 0.0%
+		displayFolder: Pembanding Bulan Lalu
+		lineageTag: 9a71533b-3b1a-4080-8cea-ff3a0f7b6789
+
+	measure 'Label MoM AOV' =
+			VAR p = [AOV MoM %]
+			RETURN
+			    IF ( ISBLANK ( p ), "– vs bln lalu", IF ( p >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( p ), "0.0%" ) & " vs bln lalu" )
+		displayFolder: Pembanding Bulan Lalu
+		lineageTag: 724d9bf0-addf-4cd1-99db-d325c66ec63c
+
+	measure 'Warna MoM AOV' =
+			VAR p = [AOV MoM %]
+			RETURN
+			    IF ( ISBLANK ( p ), "#8A8F8C", IF ( p >= 0, "#12805C", "#E5484D" ) )
+		displayFolder: Pembanding Bulan Lalu
+		lineageTag: 3c086428-c536-486d-94f3-7f54dd1072f7
+
+	measure 'Total Target Mitra' = SUM ( 'Target Mitra'[target_berlaku] )
+		formatString: #,0
+		displayFolder: Target
+		lineageTag: 5be51dc5-aa0c-4ecb-926b-92cdfeb274e1
+
+	measure 'Pencapaian Target Mitra %' = DIVIDE ( [Total Omset], [Total Target Mitra] )
+		formatString: 0.0%
+		displayFolder: Target
+		lineageTag: 4c043002-7c36-435c-b114-7fb11adc78ce
+
+	measure 'Target Run Rate' =
+			-- Ada filter KAE -> jumlah target per KAE. Tanpa filter KAE -> target perusahaan.
+			VAR _kae = CALCULATE ( SUM ( 'Target KAE'[target] ), KEEPFILTERS ( 'Target KAE'[level] = "kae" ) )
+			VAR _all = CALCULATE ( SUM ( 'Target KAE'[target] ), 'Target KAE'[level] = "perusahaan" )
+			RETURN
+			    IF ( ISFILTERED ( KAE[kae_code] ) || ISFILTERED ( KAE[kae_nama] ), _kae, _all )
+		formatString: #,0
+		displayFolder: Target
+		lineageTag: c690bf8d-a6be-4ec8-b800-2612ad41ac67
+
+	measure 'Pencapaian Run Rate %' = DIVIDE ( [Total Omset], [Target Run Rate] )
+		formatString: 0.0%
+		displayFolder: Target
+		lineageTag: 817b5915-ecce-44b0-9c41-ea895d872736
+
+	measure 'Status Target' =
+			VAR _t = [Total Target Mitra]
+			VAR _p = [Pencapaian Target Mitra %]
+			RETURN
+			    IF (
+			        ISBLANK ( _t ) && ISBLANK ( [Total Omset] ),
+			        BLANK (),
+			        IF ( ISBLANK ( _t ) || _t = 0, "Tanpa Target", IF ( _p >= 1, "Tercapai", "Belum Tercapai" ) )
+			    )
+		displayFolder: Target
+		lineageTag: 48ab1383-9b8b-4ed1-9ccd-02f340d39ab9
+
+	measure 'Warna Status Target' = SWITCH ( [Status Target], "Tercapai", "#12805C", "Belum Tercapai", "#EE9022", "#8A8F8C" )
+		displayFolder: Target
+		lineageTag: 74da6aaa-7901-4de8-8ce1-d635d709dfca
+
+	measure 'Omset Parsial' = SUM ( 'Omset Bulanan Info'[omset_parsial] )
+		formatString: #,0
+		displayFolder: Info
+		lineageTag: 0bdec84e-53e8-47e4-93a0-3969e0865ef6
+
+	measure 'Omset Order + Parsial' = SUM ( 'Omset Bulanan Info'[omset_total] )
+		formatString: #,0
+		displayFolder: Info
+		lineageTag: 15657a7f-0e04-4ab5-8e3d-fecb41ed8f90
+
+	measure 'Omset Produk' = SUM ( 'Penjualan Produk'[omset_item] )
+		formatString: #,0
+		displayFolder: Produk
+		lineageTag: 38da8c05-69f1-47c9-a40d-e42c860f047f
+
+	measure 'Qty Produk' = SUM ( 'Penjualan Produk'[qty] )
+		formatString: #,0
+		displayFolder: Produk
+		lineageTag: 3bd5476a-1e7c-422b-bee3-696fbf26b2fb
+
+	measure 'Porsi Brand %' = DIVIDE ( [Omset Produk], CALCULATE ( [Omset Produk], REMOVEFILTERS ( 'Penjualan Produk'[brand] ) ) )
+		formatString: 0.0%
+		displayFolder: Produk
+		lineageTag: 1d3d22d8-c290-4b17-b42a-8249b8033e5b
+
+	measure 'Target Run Rate (Tren)' =
+			-- Untuk grafik tren: target hanya tampil di level bulan, kosong saat drill ke harian.
+			IF ( ISINSCOPE ( Kalender[Tanggal] ), BLANK (), [Target Run Rate] )
+		formatString: #,0
+		displayFolder: Target
+		lineageTag: 3f2a9c1e-7b4d-4e8a-9a51-2c6d8e0f1a02
+
+	measure 'Target Komit' = SUM ( 'Target Mitra'[komit] )
+		formatString: #,0
+		displayFolder: Target
+		lineageTag: f2df10b6-cb2a-4d50-b448-c956281b3286
+
+	measure 'Target Tier Target' = SUM ( 'Target Mitra'[target] )
+		formatString: #,0
+		displayFolder: Target
+		lineageTag: 86ce0f70-20a4-4c8a-bbe4-0c7811ec4e89
+
+	measure 'Target Stretch' = SUM ( 'Target Mitra'[stretch] )
+		formatString: #,0
+		displayFolder: Target
+		lineageTag: c9abc9af-f687-445f-ab38-ac0d457611c9
+
+	measure 'Pencapaian Komit %' =
+			-- Sama dengan Dashboard website 'Pencapaian vs 3 Tier Target': total omset / jumlah target tier.
+			DIVIDE ( [Total Omset], [Target Komit] )
+		formatString: 0.0%
+		displayFolder: Target
+		lineageTag: cdda6a58-0e4f-4ce9-bbc2-867c145980a5
+
+	measure 'Pencapaian Target %' =
+			-- Sama dengan Dashboard website 'Pencapaian vs 3 Tier Target': total omset / jumlah target tier.
+			DIVIDE ( [Total Omset], [Target Tier Target] )
+		formatString: 0.0%
+		displayFolder: Target
+		lineageTag: 4a2b4406-833a-4d5c-8bc2-b1f342e0c320
+
+	measure 'Pencapaian Stretch %' =
+			-- Sama dengan Dashboard website 'Pencapaian vs 3 Tier Target': total omset / jumlah target tier.
+			DIVIDE ( [Total Omset], [Target Stretch] )
+		formatString: 0.0%
+		displayFolder: Target
+		lineageTag: 2d5ef3cb-480b-46d0-9fe4-00beaca6b515
+
+	measure 'Pencapaian Real %' =
+			-- Omset real (order + parsial) / target run rate.
+			DIVIDE ( [Omset Real], [Target Run Rate] )
+		formatString: 0.0%
+		displayFolder: Target
+		lineageTag: 459e215c-d38f-4393-9f9f-9d65490a2a44
+
+	measure 'SVG Panel Target' =
+			-- Panel Target Real (1 baris): omset real (order + parsial) / target run rate.
+			VAR _p = [Pencapaian Real %]
+			VAR _t = [Target Run Rate]
+			VAR _o = [Omset Real]
+			VAR _w = ROUND ( 396 * MIN ( 1, MAX ( 0, _p ) ), 0 )
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='396' height='64' viewBox='0 0 396 64'>"
+			        & "<text x='0' y='16' font-family='Segoe UI' font-size='13' font-weight='600' fill='%231A1A1A'>Target Real<tspan font-weight='400' font-size='11' fill='%238A8F8C'>  (order + parsial)</tspan></text>"
+			        & "<text x='396' y='18' text-anchor='end' font-family='Segoe UI' font-size='20' font-weight='700' fill='%23EE9022'>" & IF ( ISBLANK ( _p ), "-", FORMAT ( _p * 100, "0.0" ) & "%25" ) & "</text>"
+			        & "<rect x='0' y='28' width='396' height='12' rx='6' fill='%23FDEBD7'/>"
+			        & "<rect x='0' y='28' width='" & MAX ( _w, 12 * ( _w > 0 ) ) & "' height='12' rx='6' fill='%23EE9022'/>"
+			        & "<text x='0' y='60' font-family='Segoe UI' font-size='11' fill='%238A8F8C'>Rp " & IF ( ISBLANK ( _o ), "-", FORMAT ( _o, "#,0" ) ) & " dari target Rp " & IF ( ISBLANK ( _t ), "-", FORMAT ( _t, "#,0" ) ) & "</text>"
+			        & "</svg>"
+		displayFolder: Visual SVG
+		lineageTag: ee993465-d79b-4733-927f-8c3b97e8af18
+		dataCategory: ImageUrl
+
+	measure 'SVG Bar Capai' =
+			-- Bar kecil membulat per baris tabel (segmen / mitra).
+			VAR _p = [Pencapaian Target Mitra %]
+			VAR _w = ROUND ( 100 * MIN ( 1, MAX ( 0, _p ) ), 0 )
+			RETURN
+			    IF (
+			        ISBLANK ( _p ),
+			        BLANK (),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='12' viewBox='0 0 100 12'><rect width='100' height='12' rx='6' fill='%23E3F4FC'/><rect width='"
+			            & MAX ( _w, 12 * ( _w > 0 ) ) & "' height='12' rx='6' fill='%2300A6EC'/></svg>"
+			    )
+		displayFolder: Visual SVG
+		lineageTag: 3f2a9c1e-7b4d-4e8a-9a51-2c6d8e0f1a05
+		dataCategory: ImageUrl
+
+	measure 'SVG KPI Omset' =
+			-- Kartu KPI rata kiri (ikon, pil MoM, angka, keterangan) digambar sebagai SVG.
+			VAR _v = [Omset Real]
+			VAR _p = [Omset MoM %]
+			VAR _up = NOT ISBLANK ( _p ) && _p >= 0
+			VAR _pillBg = IF ( ISBLANK ( _p ), "%23EEF1F3", IF ( _up, "%23DDF3E6", "%23FDE2E2" ) )
+			VAR _pillFg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
+			VAR _arrow = IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" )
+			VAR _pct = IF ( ISBLANK ( _p ), "-", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25" )
+			VAR _num = IF ( ISBLANK ( _v ), "-", FORMAT ( _v, "#,0" ) )
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='210' viewBox='0 0 420 210'>"
+			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%231C6A99'/>"
+			        & "<g transform='translate(30 30)' fill='none' stroke='%239FDCF7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='6' width='18' height='13' rx='3'/><path d='M16 12.5h2'/><path d='M6 6V5a2 2 0 0 1 2-2h8'/></g>"
+			        & "<rect x='20' y='80' width='78' height='22' rx='11' fill='" & _pillBg & "'/>"
+			        & "<path transform='translate(30 87)' d='" & _arrow & "' fill='" & _pillFg & "'/>"
+			        & "<text x='43' y='95.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _pillFg & "'>" & _pct & "</text>"
+			        & "<text x='106' y='95.5' font-family='Segoe UI' font-size='11' fill='%239FDCF7'>vs bln lalu</text>"
+			        & "<text x='20' y='158' font-family='Segoe UI Semibold, Segoe UI' font-size='40' font-weight='600' fill='%23FFFFFF'>" & _num & "</text>"
+			        & "<text x='20' y='188' font-family='Segoe UI' font-size='13' fill='%239FDCF7'>Omset Real (Rp) - order + parsial</text>"
+			        & "</svg>"
+		displayFolder: Visual SVG
+		lineageTag: 33b1c221-8e4b-4497-aea1-41c486222a10
+		dataCategory: ImageUrl
+
+	measure 'SVG KPI Order' =
+			-- Kartu KPI rata kiri (ikon, pil MoM, angka, keterangan) digambar sebagai SVG.
+			VAR _v = [Jumlah Order]
+			VAR _p = [Order MoM %]
+			VAR _up = NOT ISBLANK ( _p ) && _p >= 0
+			VAR _pillBg = IF ( ISBLANK ( _p ), "%23EEF1F3", IF ( _up, "%23DDF3E6", "%23FDE2E2" ) )
+			VAR _pillFg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
+			VAR _arrow = IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" )
+			VAR _pct = IF ( ISBLANK ( _p ), "-", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25" )
+			VAR _num = IF ( ISBLANK ( _v ), "-", FORMAT ( _v, "#,0" ) )
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='248' height='210' viewBox='0 0 248 210'>"
+			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
+			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 8h14l-1 12H6z'/><path d='M9 8V6a3 3 0 0 1 6 0v2'/></g>"
+			        & "<rect x='20' y='80' width='78' height='22' rx='11' fill='" & _pillBg & "'/>"
+			        & "<path transform='translate(30 87)' d='" & _arrow & "' fill='" & _pillFg & "'/>"
+			        & "<text x='43' y='95.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _pillFg & "'>" & _pct & "</text>"
+			        & "<text x='106' y='95.5' font-family='Segoe UI' font-size='11' fill='%238A8F8C'>vs bln lalu</text>"
+			        & "<text x='20' y='158' font-family='Segoe UI Semibold, Segoe UI' font-size='32' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='188' font-family='Segoe UI' font-size='13' fill='%238A8F8C'>Jumlah Order</text>"
+			        & "</svg>"
+		displayFolder: Visual SVG
+		lineageTag: baeb327f-d305-40cf-a55c-be3ef7f0c1af
+		dataCategory: ImageUrl
+
+	measure 'SVG KPI Mitra' =
+			-- Kartu KPI rata kiri (ikon, pil MoM, angka, keterangan) digambar sebagai SVG.
+			VAR _v = [Mitra Belanja]
+			VAR _p = [Mitra MoM %]
+			VAR _up = NOT ISBLANK ( _p ) && _p >= 0
+			VAR _pillBg = IF ( ISBLANK ( _p ), "%23EEF1F3", IF ( _up, "%23DDF3E6", "%23FDE2E2" ) )
+			VAR _pillFg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
+			VAR _arrow = IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" )
+			VAR _pct = IF ( ISBLANK ( _p ), "-", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25" )
+			VAR _num = IF ( ISBLANK ( _v ), "-", FORMAT ( _v, "#,0" ) )
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='248' height='210' viewBox='0 0 248 210'>"
+			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
+			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='3.5'/><path d='M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6'/><circle cx='17' cy='9' r='2.5'/><path d='M16 14.2c2.8.3 5 2.6 5 5.8'/></g>"
+			        & "<rect x='20' y='80' width='78' height='22' rx='11' fill='" & _pillBg & "'/>"
+			        & "<path transform='translate(30 87)' d='" & _arrow & "' fill='" & _pillFg & "'/>"
+			        & "<text x='43' y='95.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _pillFg & "'>" & _pct & "</text>"
+			        & "<text x='106' y='95.5' font-family='Segoe UI' font-size='11' fill='%238A8F8C'>vs bln lalu</text>"
+			        & "<text x='20' y='158' font-family='Segoe UI Semibold, Segoe UI' font-size='32' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='188' font-family='Segoe UI' font-size='13' fill='%238A8F8C'>Mitra Belanja</text>"
+			        & "</svg>"
+		displayFolder: Visual SVG
+		lineageTag: 044f1820-7852-43db-854f-945aaacc9f0c
+		dataCategory: ImageUrl
+
+	measure 'SVG KPI AOV' =
+			-- Kartu KPI rata kiri (ikon, pil MoM, angka, keterangan) digambar sebagai SVG.
+			VAR _v = [Rata-rata per Order]
+			VAR _p = [AOV MoM %]
+			VAR _up = NOT ISBLANK ( _p ) && _p >= 0
+			VAR _pillBg = IF ( ISBLANK ( _p ), "%23EEF1F3", IF ( _up, "%23DDF3E6", "%23FDE2E2" ) )
+			VAR _pillFg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
+			VAR _arrow = IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" )
+			VAR _pct = IF ( ISBLANK ( _p ), "-", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25" )
+			VAR _num = IF ( ISBLANK ( _v ), "-", FORMAT ( _v, "#,0" ) )
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='248' height='210' viewBox='0 0 248 210'>"
+			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
+			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 3h12v18l-3-2-3 2-3-2-3 2z'/><path d='M9 8h6M9 12h6M9 16h3'/></g>"
+			        & "<rect x='20' y='80' width='78' height='22' rx='11' fill='" & _pillBg & "'/>"
+			        & "<path transform='translate(30 87)' d='" & _arrow & "' fill='" & _pillFg & "'/>"
+			        & "<text x='43' y='95.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _pillFg & "'>" & _pct & "</text>"
+			        & "<text x='106' y='95.5' font-family='Segoe UI' font-size='11' fill='%238A8F8C'>vs bln lalu</text>"
+			        & "<text x='20' y='158' font-family='Segoe UI Semibold, Segoe UI' font-size='32' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='188' font-family='Segoe UI' font-size='13' fill='%238A8F8C'>Rata-rata per Order (Rp)</text>"
+			        & "</svg>"
+		displayFolder: Visual SVG
+		lineageTag: d24f008a-58b1-40e9-a094-5f9ef18d3cb1
+		dataCategory: ImageUrl
+
+	measure '_Parsial Berlaku' =
+			-- Parsial = angka total perusahaan, tidak bisa dipecah per KAE/segmen/mitra.
+			IF ( ISFILTERED ( KAE ) || ISFILTERED ( Segmen ) || ISFILTERED ( Mitra ), 0, [Omset Parsial] )
+		formatString: #,0
+		isHidden
+		displayFolder: Info
+		lineageTag: 11b2af3a-6d90-4b73-aa52-f4e46b1d149a
+
+	measure 'Omset Real' =
+			-- Omset order + omset parsial (sama dengan kartu MTD di Dashboard website).
+			VAR _o = [Total Omset]
+			VAR _p = [_Parsial Berlaku]
+			RETURN
+			    IF ( ISBLANK ( _o ) && ( ISBLANK ( _p ) || _p = 0 ), BLANK (), _o + _p )
+		formatString: #,0
+		displayFolder: Penjualan
+		lineageTag: d24afe98-9452-4642-b5fa-d7febe9cc5ea
+
+	measure 'Omset Real (Tren)' =
+			-- Grafik tren: level bulan = order + parsial; drill ke harian = order saja.
+			IF ( ISINSCOPE ( Kalender[Tanggal] ), [Total Omset], [Omset Real] )
+		formatString: #,0
+		displayFolder: Penjualan
+		lineageTag: 504145c1-8f8c-4097-b766-85f3da2bb0be
+
+	column Dummy
+		dataType: string
+		isHidden
+		lineageTag: 2dc511d2-46d0-4080-869d-62570fee2030
+		summarizeBy: none
+		sourceColumn: Dummy
+
+	partition Ukuran = m
+		mode: import
+		source =
+				let
+				    Kosong = #table(type table [Dummy = text], {})
+				in
+				    Kosong
+
+	annotation PBI_ResultType = Table
+

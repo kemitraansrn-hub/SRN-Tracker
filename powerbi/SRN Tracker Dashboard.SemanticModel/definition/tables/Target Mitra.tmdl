@@ -1,0 +1,86 @@
+table 'Target Mitra'
+	lineageTag: b2f9976b-5a30-491d-a2fa-0f37f787bd64
+
+	column bulan
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 173c4d3a-b2ac-4700-8d66-b644df7dfa08
+		summarizeBy: none
+		sourceColumn: bulan
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column mitra_id
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 3207b653-79ac-4a03-b61c-993372e97aeb
+		summarizeBy: none
+		sourceColumn: mitra_id
+
+	column kae_code
+		dataType: string
+		isHidden
+		lineageTag: 03d131b9-36d1-4561-b807-3a67141d149a
+		summarizeBy: none
+		sourceColumn: kae_code
+
+	column segmen
+		dataType: string
+		isHidden
+		lineageTag: 26f0ca27-205d-4f69-bf68-93bdfe8492d8
+		summarizeBy: none
+		sourceColumn: segmen
+
+	column kategori
+		dataType: string
+		lineageTag: 4c46658e-0467-4537-bb40-292768f5d1f6
+		summarizeBy: none
+		sourceColumn: kategori
+
+	column komit
+		dataType: double
+		formatString: #,0
+		lineageTag: f835d164-d99a-4d29-9e80-70a6e807ddd0
+		summarizeBy: sum
+		sourceColumn: komit
+
+	column target
+		dataType: double
+		formatString: #,0
+		lineageTag: d2e9d755-5f28-497e-a8df-51bf41dce692
+		summarizeBy: sum
+		sourceColumn: target
+
+	column stretch
+		dataType: double
+		formatString: #,0
+		lineageTag: 55adf36f-f6b3-4b0c-bd6c-69f3191790c1
+		summarizeBy: sum
+		sourceColumn: stretch
+
+	column tier_dipakai
+		dataType: string
+		lineageTag: 0d7b022a-a8c0-4a7d-af0f-79cf252b5dd4
+		summarizeBy: none
+		sourceColumn: tier_dipakai
+
+	column target_berlaku
+		dataType: double
+		formatString: #,0
+		lineageTag: f3fbd634-3bc0-49b1-9ecb-737e4e851217
+		summarizeBy: sum
+		sourceColumn: target_berlaku
+
+	partition 'Target Mitra' = m
+		mode: import
+		source =
+				let
+				    Sumber = fnApiTabel("target-mitra", {"bulan", "mitra_id", "kae_code", "segmen", "kategori", "komit", "target", "stretch", "tier_dipakai", "target_berlaku"}, false),
+				    Tipe = Table.TransformColumnTypes(Sumber, {{"bulan", type date}, {"mitra_id", Int64.Type}, {"kae_code", type text}, {"segmen", type text}, {"kategori", type text}, {"komit", type number}, {"target", type number}, {"stretch", type number}, {"tier_dipakai", type text}, {"target_berlaku", type number}}, "en-US")
+				in
+				    Tipe
+
+	annotation PBI_ResultType = Table
+

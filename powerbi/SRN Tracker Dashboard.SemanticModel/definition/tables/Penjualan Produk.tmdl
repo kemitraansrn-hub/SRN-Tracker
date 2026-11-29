@@ -1,0 +1,87 @@
+table 'Penjualan Produk'
+	lineageTag: 0d9693ea-9957-4887-85ce-3dc68e890e89
+
+	column bulan
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: e5750078-406c-494d-8217-e017207c7395
+		summarizeBy: none
+		sourceColumn: bulan
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column mitra_id
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: f8227ccd-81d9-4f74-a128-3ed0b5560a52
+		summarizeBy: none
+		sourceColumn: mitra_id
+
+	column kae_code
+		dataType: string
+		isHidden
+		lineageTag: b0af86e1-4717-4d82-ba72-447b5b62ad1a
+		summarizeBy: none
+		sourceColumn: kae_code
+
+	column segmen
+		dataType: string
+		isHidden
+		lineageTag: 067f982d-042a-47c9-959f-b80f67f902e8
+		summarizeBy: none
+		sourceColumn: segmen
+
+	column produk_id
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 56da18e0-caec-4dfc-8f96-42a24fb28f6e
+		summarizeBy: none
+		sourceColumn: produk_id
+
+	column produk_nama
+		dataType: string
+		lineageTag: bae4384e-6d20-486e-9783-def94958f874
+		summarizeBy: none
+		sourceColumn: produk_nama
+
+	column brand
+		dataType: string
+		lineageTag: 81d6a02d-a3d0-43f1-a7dd-391abca20618
+		summarizeBy: none
+		sourceColumn: brand
+
+	column qty
+		dataType: int64
+		formatString: #,0
+		lineageTag: 20f1a8d9-814c-41d0-8e86-e539e070289b
+		summarizeBy: sum
+		sourceColumn: qty
+
+	column omset_item
+		dataType: double
+		formatString: #,0
+		lineageTag: 61df1281-0004-4fa8-bc15-df1ee8d3aab3
+		summarizeBy: sum
+		sourceColumn: omset_item
+
+	column jumlah_order
+		dataType: int64
+		formatString: #,0
+		lineageTag: 72a4ccca-bed0-4f51-86c1-048a2aa529f0
+		summarizeBy: sum
+		sourceColumn: jumlah_order
+
+	partition 'Penjualan Produk' = m
+		mode: import
+		source =
+				let
+				    Sumber = fnApiTabel("penjualan-produk", {"bulan", "mitra_id", "kae_code", "segmen", "produk_id", "produk_nama", "brand", "qty", "omset_item", "jumlah_order"}, true),
+				    Tipe = Table.TransformColumnTypes(Sumber, {{"bulan", type date}, {"mitra_id", Int64.Type}, {"kae_code", type text}, {"segmen", type text}, {"produk_id", Int64.Type}, {"produk_nama", type text}, {"brand", type text}, {"qty", Int64.Type}, {"omset_item", type number}, {"jumlah_order", Int64.Type}}, "en-US")
+				in
+				    Tipe
+
+	annotation PBI_ResultType = Table
+

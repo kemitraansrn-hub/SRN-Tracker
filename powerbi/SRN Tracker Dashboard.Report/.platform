@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "SRN Tracker Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7a4c6b69-8b07-4522-8beb-6ce5819e107e"
+  }
+}

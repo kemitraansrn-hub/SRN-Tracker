@@ -1,0 +1,36 @@
+table Segmen
+	lineageTag: 00926548-7bc6-4226-954a-ad18401dd92a
+
+	column segmen
+		dataType: string
+		lineageTag: cb6eef51-16be-42f6-abbf-6773e9168a98
+		summarizeBy: none
+		sourceColumn: segmen
+		sortByColumn: urutan
+
+	column urutan
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 1cd0a4d3-9681-417f-aa27-08864eb6ce14
+		summarizeBy: none
+		sourceColumn: urutan
+
+	partition Segmen = m
+		mode: import
+		source =
+				let
+				    Gabung = Table.Combine({
+				        Table.SelectColumns(#"Omset Harian", {"segmen"}),
+				        Table.SelectColumns(#"Target Mitra", {"segmen"})
+				    }),
+				    Unik = Table.Distinct(Table.SelectRows(Gabung, each [segmen] <> null and [segmen] <> ""), {"segmen", Comparer.OrdinalIgnoreCase}),
+				    DaftarUrutan = {"PARETO", "RTP (ROAD TO PARETO)", "SPECIAL REGULER", "REGULER AKTIF", "REGULER", "REAKTIVASI", "MITRA BARU", "PASIF"},
+				    Urutan = Table.AddColumn(Unik, "urutan", each
+				        if Text.Upper([segmen]) = "OTHER" then 99
+				        else let p = List.PositionOf(DaftarUrutan, Text.Upper([segmen])) in if p < 0 then 50 else p + 1, Int64.Type)
+				in
+				    Urutan
+
+	annotation PBI_ResultType = Table
+

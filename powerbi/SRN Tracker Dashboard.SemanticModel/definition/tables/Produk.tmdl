@@ -1,0 +1,59 @@
+table Produk
+	lineageTag: 86eb69b4-c4ec-46ab-8b62-3f42074ca19a
+
+	column produk_id
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 0ea8ee1a-26c2-4f90-9418-1cbf95d07c8e
+		summarizeBy: none
+		sourceColumn: produk_id
+
+	column kode_sku
+		dataType: string
+		lineageTag: 39146b33-450a-48b4-8e42-5e0bfd5e1a13
+		summarizeBy: none
+		sourceColumn: kode_sku
+
+	column nama
+		dataType: string
+		lineageTag: c573d22f-555e-4d3e-962f-7288b3cc8e06
+		summarizeBy: none
+		sourceColumn: nama
+
+	column brand
+		dataType: string
+		lineageTag: 43423761-c9cd-4225-8a88-ba5f28e854ba
+		summarizeBy: none
+		sourceColumn: brand
+
+	column kategori
+		dataType: string
+		lineageTag: 32a3c9c1-676d-4b46-9d71-122da76f2a98
+		summarizeBy: none
+		sourceColumn: kategori
+
+	column harga
+		dataType: double
+		formatString: #,0
+		lineageTag: 4e5941ba-6663-4b27-8729-dec6b480d7ca
+		summarizeBy: none
+		sourceColumn: harga
+
+	column status
+		dataType: string
+		lineageTag: 41439a27-89e0-405a-8201-56ee80951549
+		summarizeBy: none
+		sourceColumn: status
+
+	partition Produk = m
+		mode: import
+		source =
+				let
+				    Sumber = fnApiTabel("produk", {"produk_id", "kode_sku", "nama", "brand", "kategori", "harga", "status"}, false),
+				    Tipe = Table.TransformColumnTypes(Sumber, {{"produk_id", Int64.Type}, {"kode_sku", type text}, {"nama", type text}, {"brand", type text}, {"kategori", type text}, {"harga", type number}, {"status", type text}}, "en-US")
+				in
+				    Tipe
+
+	annotation PBI_ResultType = Table
+

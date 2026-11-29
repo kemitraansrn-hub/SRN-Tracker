@@ -1,0 +1,77 @@
+table Mitra
+	lineageTag: 347004de-67f2-46ad-89eb-2e0b6fe94dd5
+
+	column mitra_id
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 370c5f07-9705-4c1e-8e0d-815c293db521
+		summarizeBy: none
+		sourceColumn: mitra_id
+
+	column kode_mitra
+		dataType: string
+		lineageTag: 60bc6cdb-886c-4ea9-904a-713d59004ba0
+		summarizeBy: none
+		sourceColumn: kode_mitra
+
+	column nama
+		dataType: string
+		lineageTag: e6066e3f-ffa5-4020-b7f8-a4f5f23574f7
+		summarizeBy: none
+		sourceColumn: nama
+
+	column kota
+		dataType: string
+		lineageTag: 5d3f8cfc-832a-4e96-8d1b-02d623034d1b
+		summarizeBy: none
+		sourceColumn: kota
+
+	column provinsi
+		dataType: string
+		lineageTag: f8d70e04-0e1a-415b-a7b1-17963b69056d
+		summarizeBy: none
+		sourceColumn: provinsi
+
+	column kae_code
+		dataType: string
+		isHidden
+		lineageTag: 1ef99194-1963-41ba-b989-4d26c78ca0f0
+		summarizeBy: none
+		sourceColumn: kae_code
+
+	column kae_nama
+		dataType: string
+		lineageTag: 49b64c55-cca5-4496-920e-845c74608ec0
+		summarizeBy: none
+		sourceColumn: kae_nama
+
+	column status
+		dataType: string
+		lineageTag: 4c9209d6-4fce-4f97-b9f3-256a398a5837
+		summarizeBy: none
+		sourceColumn: status
+
+	column 'Lokasi Provinsi' = IF ( ISBLANK ( Mitra[provinsi] ) || Mitra[provinsi] = "", BLANK (), Mitra[provinsi] & ", Indonesia" )
+		dataType: string
+		lineageTag: aa8fce89-1d8d-4299-bfb5-3b9a68145408
+		dataCategory: Place
+		summarizeBy: none
+
+	column 'Lokasi Kota' = IF ( ISBLANK ( Mitra[kota] ) || Mitra[kota] = "", BLANK (), Mitra[kota] & ", " & Mitra[provinsi] & ", Indonesia" )
+		dataType: string
+		lineageTag: b441a9ad-87f3-4a2a-95c1-5bed71ee8b45
+		dataCategory: Place
+		summarizeBy: none
+
+	partition Mitra = m
+		mode: import
+		source =
+				let
+				    Sumber = fnApiTabel("mitra", {"mitra_id", "kode_mitra", "nama", "kota", "provinsi", "kae_code", "kae_nama", "status"}, false),
+				    Tipe = Table.TransformColumnTypes(Sumber, {{"mitra_id", Int64.Type}, {"kode_mitra", type text}, {"nama", type text}, {"kota", type text}, {"provinsi", type text}, {"kae_code", type text}, {"kae_nama", type text}, {"status", type text}}, "en-US")
+				in
+				    Tipe
+
+	annotation PBI_ResultType = Table
+

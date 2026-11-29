@@ -46,4 +46,8 @@ return [
         'api_key' => env('PERPACK_API_KEY'),
     ],
 
+    'powerbi' => [
+        'api_key' => env('POWERBI_API_KEY', ''),
+    ],
+
 ];

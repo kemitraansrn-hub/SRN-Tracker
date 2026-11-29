@@ -1,0 +1,45 @@
+table 'Omset Bulanan Info'
+	lineageTag: 90ae0fbb-ea75-4872-bc62-acc0f1920648
+
+	column bulan
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 455df215-026c-487b-8f6f-d6d9977f7a78
+		summarizeBy: none
+		sourceColumn: bulan
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column omset_order
+		dataType: double
+		formatString: #,0
+		lineageTag: c9339d16-02a9-4ac3-bdd2-beb0740125c4
+		summarizeBy: sum
+		sourceColumn: omset_order
+
+	column omset_parsial
+		dataType: double
+		formatString: #,0
+		lineageTag: 3b6ecbf7-d6e4-478c-b8d0-8f1be60d3e35
+		summarizeBy: sum
+		sourceColumn: omset_parsial
+
+	column omset_total
+		dataType: double
+		formatString: #,0
+		lineageTag: 514bd5d1-e518-4908-b64b-5fa913ce9f0f
+		summarizeBy: sum
+		sourceColumn: omset_total
+
+	partition 'Omset Bulanan Info' = m
+		mode: import
+		source =
+				let
+				    Sumber = fnApiTabel("omset-bulanan-info", {"bulan", "omset_order", "omset_parsial", "omset_total"}, false),
+				    Tipe = Table.TransformColumnTypes(Sumber, {{"bulan", type date}, {"omset_order", type number}, {"omset_parsial", type number}, {"omset_total", type number}}, "en-US")
+				in
+				    Tipe
+
+	annotation PBI_ResultType = Table
+
