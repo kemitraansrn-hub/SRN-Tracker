@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "donutBrand",
   "position": {
-    "x": 1500,
-    "y": 160,
+    "x": 1496,
+    "y": 150,
     "z": 61,
-    "height": 220,
-    "width": 390,
+    "height": 164,
+    "width": 200,
     "tabOrder": 61
   },
   "visual": {
@@ -108,32 +108,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "labelStyle": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Category, percent of total'"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "9D"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#1A1A1A'"
-                    }
-                  }
+                  "Value": "false"
                 }
               }
             }

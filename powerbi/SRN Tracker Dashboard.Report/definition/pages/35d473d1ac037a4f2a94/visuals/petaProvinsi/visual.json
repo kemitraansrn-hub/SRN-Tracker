@@ -1,16 +1,16 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
-  "name": "petaWilayah",
+  "name": "petaProvinsi",
   "position": {
     "x": 690,
     "y": 340,
     "z": 50,
     "height": 370,
-    "width": 780,
+    "width": 600,
     "tabOrder": 50
   },
   "visual": {
-    "visualType": "azureMap",
+    "visualType": "shapeMap",
     "query": {
       "queryState": {
         "Category": {
@@ -23,33 +23,16 @@
                       "Entity": "Mitra"
                     }
                   },
-                  "Property": "Lokasi Provinsi"
+                  "Property": "Kunci Provinsi"
                 }
               },
-              "queryRef": "Mitra.Lokasi Provinsi",
-              "nativeQueryRef": "Lokasi Provinsi",
-              "active": true,
-              "displayName": "Provinsi"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Mitra"
-                    }
-                  },
-                  "Property": "Lokasi Kota"
-                }
-              },
-              "queryRef": "Mitra.Lokasi Kota",
-              "nativeQueryRef": "Lokasi Kota",
-              "active": false,
-              "displayName": "Kota"
+              "queryRef": "Mitra.Kunci Provinsi",
+              "nativeQueryRef": "Kunci Provinsi",
+              "displayName": "Wilayah"
             }
           ]
         },
-        "Size": {
+        "Gradient": {
           "projections": [
             {
               "field": {
@@ -101,10 +84,62 @@
               "displayName": "Jumlah Order"
             }
           ]
+        },
+        "Value": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ukuran"
+                    }
+                  },
+                  "Property": "Total Omset"
+                }
+              },
+              "queryRef": "Ukuran.Total Omset",
+              "nativeQueryRef": "Total Omset",
+              "displayName": "Omset"
+            }
+          ]
         }
       }
     },
     "objects": {
+      "shape": [
+        {
+          "properties": {
+            "map": {
+              "geoJson": {
+                "type": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'packaged'"
+                    }
+                  }
+                },
+                "name": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'peta-provinsi-indonesia.json'"
+                    }
+                  }
+                },
+                "content": {
+                  "expr": {
+                    "ResourcePackageItem": {
+                      "PackageName": "RegisteredResources",
+                      "PackageType": 1,
+                      "ItemName": "peta-provinsi-indonesia.json"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "legend": [
         {
           "properties": {
@@ -112,6 +147,43 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dataPoint": [
+        {
+          "properties": {
+            "fillRule": {
+              "linearGradient2": {
+                "min": {
+                  "color": {
+                    "expr": {
+                      "Literal": {
+                        "Value": "'minColor'"
+                      }
+                    }
+                  }
+                },
+                "max": {
+                  "color": {
+                    "expr": {
+                      "Literal": {
+                        "Value": "'maxColor'"
+                      }
+                    }
+                  }
+                },
+                "nullColoringStrategy": {
+                  "strategy": {
+                    "expr": {
+                      "Literal": {
+                        "Value": "'asZero'"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -234,7 +306,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sebaran Omset per Wilayah · aktifkan ⤓ lalu klik gelembung = drill ke kota'"
+                  "Value": "'Omset per Provinsi · klik provinsi'"
                 }
               }
             },

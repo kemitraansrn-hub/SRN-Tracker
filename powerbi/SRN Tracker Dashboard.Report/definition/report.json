@@ -70,6 +70,16 @@
           "type": "Image"
         },
         {
+          "name": "peta-kabkota-indonesia.json",
+          "path": "peta-kabkota-indonesia.json",
+          "type": "ShapeMap"
+        },
+        {
+          "name": "peta-provinsi-indonesia.json",
+          "path": "peta-provinsi-indonesia.json",
+          "type": "ShapeMap"
+        },
+        {
           "name": "SRN-Hijau.json",
           "path": "SRN-Hijau.json",
           "type": "CustomTheme"

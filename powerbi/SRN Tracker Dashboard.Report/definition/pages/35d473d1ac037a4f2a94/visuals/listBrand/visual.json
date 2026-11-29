@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "listBrand",
   "position": {
-    "x": 1500,
-    "y": 384,
+    "x": 1700,
+    "y": 150,
     "z": 62,
-    "height": 166,
-    "width": 390,
+    "height": 164,
+    "width": 192,
     "tabOrder": 62
   },
   "visual": {
@@ -44,21 +44,6 @@
               "queryRef": "Ukuran.Porsi Brand %",
               "nativeQueryRef": "Porsi Brand %",
               "displayName": "Porsi"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Ukuran"
-                    }
-                  },
-                  "Property": "Omset Produk"
-                }
-              },
-              "queryRef": "Ukuran.Omset Produk",
-              "nativeQueryRef": "Omset Produk",
-              "displayName": "Omset (Rp)"
             }
           ]
         }

@@ -52,16 +52,31 @@ table Mitra
 		summarizeBy: none
 		sourceColumn: status
 
-	column 'Lokasi Provinsi' = IF ( ISBLANK ( Mitra[provinsi] ) || Mitra[provinsi] = "", BLANK (), Mitra[provinsi] & ", Indonesia" )
+	column 'Kunci Provinsi' = IF ( Mitra[provinsi] = "Bangka Belitung", "Kepulauan Bangka Belitung", IF ( Mitra[provinsi] = "", BLANK (), Mitra[provinsi] ) )
 		dataType: string
-		lineageTag: aa8fce89-1d8d-4299-bfb5-3b9a68145408
-		dataCategory: Place
+		lineageTag: 9a6c058c-a5a5-4aeb-871d-8cee316e691b
 		summarizeBy: none
 
-	column 'Lokasi Kota' = IF ( ISBLANK ( Mitra[kota] ) || Mitra[kota] = "", BLANK (), Mitra[kota] & ", " & Mitra[provinsi] & ", Indonesia" )
+	column 'Kunci Kota' =
+			-- Cocokkan nama kota data mitra ("Bekasi", "Bekasi, Kab.", "Surakarta (Solo)") ke kunci peta kab/kota.
+			VAR _p = IF ( Mitra[provinsi] = "Bangka Belitung", "Kepulauan Bangka Belitung", Mitra[provinsi] )
+			VAR _k0 = TRIM ( Mitra[kota] )
+			VAR _k1 = IF ( SEARCH ( " (", _k0, 1, 0 ) > 0, LEFT ( _k0, SEARCH ( " (", _k0, 1, 0 ) - 1 ), _k0 )
+			VAR _k2 = IF ( SEARCH ( "/", _k1, 1, 0 ) > 0, LEFT ( _k1, SEARCH ( "/", _k1, 1, 0 ) - 1 ), _k1 )
+			VAR _kab = RIGHT ( _k2, 6 ) = ", Kab."
+			VAR _base = IF ( _kab, TRIM ( LEFT ( _k2, LEN ( _k2 ) - 6 ) ), _k2 )
+			VAR _c1 = LOOKUPVALUE ( Wilayah[key], Wilayah[cari], "Kota " & _base & "|" & _p )
+			VAR _c2 = LOOKUPVALUE ( Wilayah[key], Wilayah[cari], "Kabupaten " & _base & "|" & _p )
+			VAR _c3 = LOOKUPVALUE ( Wilayah[key], Wilayah[cari], _base & "|" & _p )
+			RETURN
+			    IF ( ISBLANK ( _k0 ) || _k0 = "" || ISBLANK ( _p ), BLANK (), IF ( _kab, _c2, COALESCE ( _c1, _c2, _c3 ) ) )
 		dataType: string
-		lineageTag: b441a9ad-87f3-4a2a-95c1-5bed71ee8b45
-		dataCategory: Place
+		lineageTag: 60a4dcdb-a80b-4e0b-893e-a6522b06be31
+		summarizeBy: none
+
+	column 'Nama Kab/Kota' = IF ( ISBLANK ( Mitra[Kunci Kota] ), BLANK (), LEFT ( Mitra[Kunci Kota], SEARCH ( "|", Mitra[Kunci Kota] ) - 1 ) )
+		dataType: string
+		lineageTag: 12a1e56a-6dac-4fd8-abd0-b7c3c077fd8c
 		summarizeBy: none
 
 	partition Mitra = m
