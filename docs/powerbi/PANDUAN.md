@@ -1,0 +1,148 @@
+# Panduan Dashboard Power BI — SRN Tracker
+
+Dokumen ini merangkum dashboard Power BI SRN Tracker: dari mana angka di tiap
+kotak berasal, cara menyalakan di production, dan cara refresh otomatis di
+Power BI Service. Detail endpoint API ada di [API.md](API.md).
+
+- Project Power BI: `C:\laragon\www\srn\powerbi\SRN Tracker Dashboard.pbip`
+- Halaman yang sudah jadi: **Ringkasan** (halaman 1)
+- Status per 30 Nov 2026: sudah di-commit (`4d97972`, `2aac6cb`), **belum naik ke production**
+
+---
+
+## 1. Alur data (gambaran besar)
+
+```
+Database website (MySQL)
+   │  dibaca oleh PowerBiController (read-only, tanpa data pribadi)
+   ▼
+API /api/powerbi/*   ← dijaga kunci POWERBI_API_KEY (header X-API-KEY)
+   │  dipanggil Power Query lewat fungsi fnApiTabel
+   ▼
+Tabel di model Power BI  →  Measure (tabel "Ukuran")  →  Visual di halaman
+```
+
+Aturan utama: **setiap angka di Power BI harus sama dengan website**. Rumus
+measure meniru rumus di `DashboardController` website.
+
+## 2. Tabel di model dan sumber endpoint-nya
+
+| Tabel Power BI | Endpoint | Isi | Ambil berhalaman? |
+|---|---|---|---|
+| Omset Harian | `omset-harian` | 1 baris = tanggal × mitra × KAE (omset, order, qty, diskon, segmen) | Ya (5.000/halaman) |
+| Penjualan Produk | `penjualan-produk` | 1 baris = bulan × mitra × produk (qty, omset item, brand) | Ya |
+| Target Mitra | `target-mitra` | target komit/target/stretch per mitra per bulan | Tidak |
+| Target KAE | `target-kae` | target run-rate per KAE + baris "perusahaan" | Tidak |
+| Omset Bulanan Info | `omset-bulanan-info` | omset order + omset parsial per bulan | Tidak |
+| Mitra | `mitra` | daftar mitra (nama, kota, provinsi, KAE) | Tidak |
+| Produk | `produk` | master produk | Tidak |
+| KAE | `kae` | daftar KAE + "Tanpa KAE" | Tidak |
+| Kalender | (dibuat di Power BI) | tanggal, bulan, label bulan | — |
+| Segmen | (dibuat di Power BI) | PARETO, RTP, REGULER, SPECIAL REGULER, OTHER + urutan | — |
+| Wilayah | (dibuat di Power BI) | kunci pencocokan nama provinsi/kota untuk peta | — |
+| Ukuran | (wadah measure) | semua rumus | — |
+
+Periode data: 12 bulan kalender terakhir (termasuk bulan berjalan), dihitung
+dari tanggal hari ini (WIB) saat refresh.
+
+## 3. Peta visual → measure → endpoint (halaman Ringkasan)
+
+| Visual di halaman | Measure / kolom yang dipakai | Rumus singkat | Endpoint |
+|---|---|---|---|
+| Kartu besar **Omset Real** | `SVG KPI Omset` → `Omset Real`, `Omset MoM %` | omset order + omset parsial; MoM dibanding bulan lalu s.d. tanggal yang sama | omset-harian, omset-bulanan-info |
+| Kartu **Jumlah Order** | `SVG KPI Order` → `Jumlah Order`, `Order MoM %` | jumlah order; MoM sama seperti di atas | omset-harian |
+| Kartu **Mitra Belanja** | `SVG KPI Mitra` → `Mitra Belanja`, `Mitra MoM %` | jumlah mitra berbeda yang belanja | omset-harian |
+| Kartu **Rata-rata per Order** | `SVG KPI AOV` → `Rata-rata per Order`, `AOV MoM %` | total omset ÷ jumlah order | omset-harian |
+| Panel **Target Real** | `SVG Panel Target` → `Pencapaian Real %`, `Target Run Rate` | (order + parsial) ÷ target run-rate. Tanpa filter KAE = target perusahaan; ada filter KAE = jumlah target KAE | omset-harian, omset-bulanan-info, target-kae |
+| Kartu info **Omset Parsial** | `Omset Parsial` | jumlah omset parsial (input manual di Dashboard website) | omset-bulanan-info |
+| Kartu info **Order + Parsial** | `Omset Order + Parsial` | total order + parsial per bulan | omset-bulanan-info |
+| Tabel **Segmen** (bisa dibuka per mitra) | `Total Omset`, `Pencapaian Target Mitra %`, `SVG Bar Capai` | omset ÷ jumlah target berlaku mitra | omset-harian, target-mitra |
+| Tabel **Mitra** | `Total Omset`, `Total Target Mitra`, `Pencapaian Target Mitra %`, `Status Target`, `Warna Status Target`, `SVG Bar Capai` + nama, kota, KAE | status: Tercapai / Belum Tercapai / Tanpa Target | omset-harian, target-mitra, mitra |
+| Tabel **Produk** | `Omset Produk`, `Qty Produk` + nama produk, brand | jumlah subtotal item | penjualan-produk |
+| Donut **Brand** | `Omset Produk` per brand / produk | — | penjualan-produk |
+| Daftar **Brand** | `Omset Produk`, `Porsi Brand %` | omset brand ÷ omset semua brand | penjualan-produk |
+| Peta **Provinsi** | `Total Omset` (warna), `Jumlah Order`, `Mitra Belanja` per `Kunci Provinsi` | — | omset-harian, mitra |
+| Peta **Kab/Kota** | sama, per `Kunci Kota` | — | omset-harian, mitra |
+| Filter **Bulan** | `Kalender[Label Bulan]` | — | — |
+| Filter **KAE** | `KAE[kae_nama]` | — | kae |
+| Filter **Segmen** | `Segmen[segmen]` | — | — |
+
+Catatan penting soal angka:
+
+- **Omset parsial** hanya angka total perusahaan. Begitu filter KAE, Segmen,
+  atau Mitra dipakai, parsial otomatis dianggap 0 (measure `_Parsial Berlaku`),
+  jadi kartu Omset Real menampilkan omset order saja.
+- **MoM (naik/turun vs bulan lalu)**: kalau bulan yang dipilih masih berjalan,
+  bulan lalu dipotong sampai tanggal hari ini (WIB). Sama dengan website.
+- **Segmen** diambil dari menu Special Deal per kuartal. Mitra tanpa deal di
+  kuartal itu masuk **OTHER**.
+- **Omset Produk** bisa beda tipis dari Total Omset, karena ada order tanpa
+  rincian item. Angka omset resmi tetap dari Omset Harian.
+- Sekitar 151 dari 499 mitra belum punya kota/provinsi di website, jadi tidak
+  muncul di peta (tetap terhitung di kartu dan tabel).
+
+## 4. Langkah menyalakan di production
+
+Rincian lengkap (file apa saja, urutan, cara batal) ada di
+`deploy/2026-11-30-powerbi-api/DEPLOY.md`. Ringkasnya:
+
+1. Upload 5 file Laravel ke server (route API, controller, middleware, config,
+   bootstrap). Tidak ada perubahan database.
+2. Tambah baris `POWERBI_API_KEY=` di `.env` server, isi dengan **kunci baru**
+   (jangan pakai kunci yang ada di laptop).
+3. Bersihkan cache config dan route di server.
+4. Cek: buka `https://<domain>/api/powerbi/kae` di browser → harus muncul
+   "API key tidak valid." (artinya API hidup dan terkunci).
+
+## 5. Arahkan Power BI Desktop ke production
+
+1. Tutup Power BI Desktop kalau sedang terbuka.
+2. Buka `C:\laragon\www\srn\powerbi\SRN Tracker Dashboard.pbip`
+   (file `.pbip`, bukan `.pbix` lama).
+3. Di menu atas klik **Home → Transform data → Edit parameters**.
+4. Isi **BaseUrl** dengan alamat website production (pakai `https://`,
+   tanpa garis miring di akhir) dan **ApiKey** dengan kunci baru dari langkah 4.2.
+5. Klik **OK**, lalu **Apply changes** → **Refresh**.
+6. Cocokkan angka Omset bulan ini dengan kartu MTD di Dashboard website.
+
+Kunci API tersimpan di file `definition/expressions.tmdl`, yang sengaja tidak
+ikut ke GitHub (sudah ada di `.gitignore`).
+
+## 6. Publish dan refresh otomatis di Power BI Service
+
+Butuh akun kerja/sekolah Microsoft (akun Gmail tidak bisa). Untuk membagikan
+ke orang lain, pengirim dan penerima perlu lisensi Power BI Pro; kalau cuma
+dilihat sendiri di **My workspace**, akun gratis cukup.
+
+1. Di Power BI Desktop klik **Home → Publish**, pilih **My workspace**
+   (atau workspace tim), tunggu sampai muncul "Success".
+2. Buka https://app.powerbi.com → **My workspace** → cari model semantik
+   **SRN Tracker Dashboard** → klik **…** → **Settings**.
+3. Bagian **Data source credentials** → **Edit credentials** pada sumber Web:
+   - Authentication method: **Anonymous** (kunci sudah dikirim lewat header)
+   - Privacy level: **Organizational**
+   - Centang **Skip test connection** kalau tombol Sign in gagal
+4. Bagian **Parameters**: pastikan BaseUrl = domain production dan ApiKey = kunci baru.
+5. Bagian **Refresh** → nyalakan **Configure a refresh schedule**, zona waktu
+   **(UTC+07:00) Bangkok, Hanoi, Jakarta**, tambah jam refresh (akun Pro maks
+   8 kali sehari; saran: 07:00, 12:00, 17:00).
+6. Klik **Apply**, lalu **Refresh now** sekali untuk tes.
+
+Tidak perlu gateway, karena API bisa diakses publik lewat HTTPS.
+
+Kalau refresh gagal:
+
+| Pesan | Artinya | Solusi |
+|---|---|---|
+| 401 / "API key tidak valid" | Kunci di parameter beda dengan `.env` server | Samakan ApiKey |
+| 503 / "belum diaktifkan" | `POWERBI_API_KEY` di server kosong | Isi `.env`, bersihkan cache config |
+| 429 | Lebih dari 60 panggilan per menit | Tunggu 1 menit, jangan refresh berkali-kali |
+| "dynamic data source" | Alamat API dirakit dinamis | Tidak terjadi di model ini (BaseUrl tetap + RelativePath). Jangan ubah fungsi fnApiTabel |
+
+## 7. Kalau mau menambah halaman atau mengubah rumus
+
+- Tutup Power BI Desktop dulu sebelum file di folder `powerbi/` diedit.
+- Rumus (measure) ada di `definition/tables/Ukuran.tmdl`. Ubah per measure,
+  jangan bikin ulang seluruh model.
+- Setiap rumus baru wajib dicocokkan dengan rumus yang sama di website.
+- Rencana halaman berikutnya: Mitra, Produk, KAE.

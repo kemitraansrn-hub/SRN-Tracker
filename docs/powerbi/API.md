@@ -19,7 +19,7 @@ Endpoint read-only untuk Power BI Desktop / Service. Semua di bawah `/api/powerb
 
 - **Omset** = `orders.total_transaksi`, berdasarkan `tanggal_order`, semua status pembayaran ikut (sama dengan Dashboard).
 - **KAE** pada data omset = `orders.kae_code` (sama dengan Dashboard). Kosong → `"-"` ("Tanpa KAE").
-- **Segmen** = `target_bulanan.segmen` di bulan transaksi. Mitra tanpa target bulan itu → `"OTHER"`. (Target baru ada mulai Agustus 2026, jadi Jan–Jul 2026 semuanya `OTHER`.)
+- **Segmen** = segmen mitra di menu Special Deal pada kuartal transaksi (deal yang paling baru diinput kalau ada lebih dari satu), sama dengan `SpecialDeal::segmenByMitraId()` di website. Mitra tanpa deal di kuartal itu → `"OTHER"`.
 - **Target berlaku** = komit / target / stretch sesuai `tier_dipakai` (default `target`).
 - **Omset parsial** (input manual di Dashboard) hanya di `omset-bulanan-info`, tidak bisa dipecah per mitra.
 - `penjualan-produk.omset_item` = jumlah subtotal item. Total bisa beda tipis dari omset order (order tanpa rincian item). Untuk angka omset resmi pakai `omset-harian`.
