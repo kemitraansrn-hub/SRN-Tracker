@@ -33,6 +33,7 @@ ref table KAE
 ref table Segmen
 ref table Kalender
 ref table Wilayah
+ref table 'Status Belanja'
 
 ref cultureInfo en-US
 

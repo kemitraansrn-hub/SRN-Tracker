@@ -1,0 +1,30 @@
+table 'Status Belanja'
+	lineageTag: dcb25bac-399f-4ddd-b177-f4b8ab70a753
+
+	column status
+		dataType: string
+		lineageTag: 0f982edc-f53b-429f-88b7-2a2e8d997530
+		summarizeBy: none
+		sourceColumn: status
+		sortByColumn: urutan
+
+	column urutan
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 8a272a79-a933-41c3-8cbc-9d15cf622f11
+		summarizeBy: none
+		sourceColumn: urutan
+
+	partition 'Status Belanja' = m
+		mode: import
+		source =
+				let
+				    Daftar = #table(type table [status = text, urutan = Int64.Type], {
+				        {"Belum Belanja", 1}, {"Kurang Belanja", 2}, {"Mendekati", 3}, {"Tercapai", 4}, {"Over RO", 5}
+				    })
+				in
+				    Daftar
+
+	annotation PBI_ResultType = Table
+

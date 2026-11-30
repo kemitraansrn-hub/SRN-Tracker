@@ -1,0 +1,100 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "b41e7c2a9d5f3068c1a7",
+  "displayName": "Mitra",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F4F7F9'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F4F7F9'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "grafikStatus",
+      "target": "kartuWeeklyPlan",
+      "type": "NoFilter"
+    },
+    {
+      "source": "grafikStatus",
+      "target": "kartuBelanja",
+      "type": "NoFilter"
+    },
+    {
+      "source": "grafikStatus",
+      "target": "kartuBelum",
+      "type": "NoFilter"
+    },
+    {
+      "source": "grafikStatus",
+      "target": "kartuTercapai",
+      "type": "NoFilter"
+    },
+    {
+      "source": "grafikStatus",
+      "target": "kartuOmset",
+      "type": "NoFilter"
+    },
+    {
+      "source": "grafikStatus",
+      "target": "grafikTop10",
+      "type": "NoFilter"
+    },
+    {
+      "source": "grafikStatus",
+      "target": "tabelBelum",
+      "type": "NoFilter"
+    },
+    {
+      "source": "grafikStatus",
+      "target": "tabelMitra",
+      "type": "NoFilter"
+    }
+  ]
+}

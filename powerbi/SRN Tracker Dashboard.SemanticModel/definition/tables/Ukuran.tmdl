@@ -441,6 +441,237 @@ table Ukuran
 		displayFolder: Penjualan
 		lineageTag: 504145c1-8f8c-4097-b766-85f3da2bb0be
 
+	measure 'Status Belanja' =
+			-- Sama dengan WeeklyPlanController::buildPlan + AchievementStatus::resolveWeeklyPlan:
+			-- roster = mitra AKTIF yang punya target ATAU order di bulan itu (rosterMitraIds).
+			-- realisasi 0 -> Belum Belanja; target 0 -> Tercapai; >120% Over RO; >=100% Tercapai;
+			-- >=80% Mendekati; selain itu Kurang Belanja. % dibulatkan 1 desimal seperti website.
+			-- Catatan: website menjumlah order per minggu W1-W4 (Periode Mingguan); selama periode
+			-- mingguan menutup sebulan penuh hasilnya sama dengan omset sebulan (dicek Sep-Nov 2026).
+			IF (
+			    NOT HASONEVALUE ( Mitra[mitra_id] ),
+			    BLANK (),
+			    VAR _aktif = SELECTEDVALUE ( Mitra[status] ) = "aktif"
+			    VAR _adaTarget = NOT ISEMPTY ( 'Target Mitra' )
+			    VAR _real = COALESCE ( [Total Omset], 0 )
+			    VAR _t = COALESCE ( [Total Target Mitra], 0 )
+			    VAR _pct = IF ( _t > 0, ROUND ( _real / _t * 100, 1 ), 0 )
+			    RETURN
+			        IF (
+			            NOT _aktif || ( NOT _adaTarget && _real = 0 ),
+			            BLANK (),
+			            IF ( _real = 0, "Belum Belanja",
+			            IF ( _t = 0, "Tercapai",
+			            IF ( _pct > 120, "Over RO",
+			            IF ( _pct >= 100, "Tercapai",
+			            IF ( _pct >= 80, "Mendekati", "Kurang Belanja" ) ) ) ) )
+			        )
+			)
+		displayFolder: Halaman Mitra
+		lineageTag: 08d3dbaf-765c-4027-a545-cefa080c1475
+
+	measure 'Warna Status Belanja' =
+			-- Warna chip website: tercapai=good, over-ro=highlight, mendekati=warn, kurang=critical, belum=neutral.
+			SWITCH ( [Status Belanja], "Tercapai", "#12805C", "Over RO", "#00A6EC", "Mendekati", "#D98E04",
+			    "Kurang Belanja", "#E5484D", "#8A8F8C" )
+		displayFolder: Halaman Mitra
+		lineageTag: 43bc8460-3c25-4062-975c-0af7e1d90b5f
+
+	measure 'Jumlah Mitra per Status' =
+			-- Untuk grafik per status (tabel 'Status Belanja' tidak berelasi, dipilih lewat SELECTEDVALUE).
+			VAR _st = SELECTEDVALUE ( 'Status Belanja'[status] )
+			VAR _t = ADDCOLUMNS ( VALUES ( Mitra[mitra_id] ), "@s", [Status Belanja] )
+			RETURN
+			    IF ( ISBLANK ( _st ), BLANK (), COUNTROWS ( FILTER ( _t, [@s] = _st ) ) )
+		formatString: #,0
+		displayFolder: Halaman Mitra
+		lineageTag: c8196b15-cb4c-479d-a543-b340096792d0
+
+	measure 'Mitra Weekly Plan' =
+			-- Jumlah mitra di daftar Weekly Plan bulan itu (aktif, punya target atau order).
+			VAR _t = ADDCOLUMNS ( VALUES ( Mitra[mitra_id] ), "@s", [Status Belanja] )
+			RETURN
+			    COUNTROWS ( FILTER ( _t, NOT ISBLANK ( [@s] ) ) ) + 0
+		formatString: #,0
+		displayFolder: Halaman Mitra
+		lineageTag: 4c972a44-61da-4c6e-a39a-39e443512409
+
+	measure 'Mitra Belum Belanja' =
+			-- Mitra Weekly Plan yang realisasinya 0 di bulan terpilih.
+			VAR _t = ADDCOLUMNS ( VALUES ( Mitra[mitra_id] ), "@s", [Status Belanja] )
+			RETURN
+			    COUNTROWS ( FILTER ( _t, [@s] = "Belum Belanja" ) ) + 0
+		formatString: #,0
+		displayFolder: Halaman Mitra
+		lineageTag: 7a8d5c5c-009f-44f6-b58c-777b344e8334
+
+	measure 'Mitra Tercapai' =
+			-- Tercapai + Over RO (sama dengan tahap 'Tercapai Target' di funnel Dashboard).
+			VAR _t = ADDCOLUMNS ( VALUES ( Mitra[mitra_id] ), "@s", [Status Belanja] )
+			RETURN
+			    COUNTROWS ( FILTER ( _t, [@s] IN { "Tercapai", "Over RO" } ) ) + 0
+		formatString: #,0
+		displayFolder: Halaman Mitra
+		lineageTag: 031e14a3-4666-45c3-9102-4379a23dd4eb
+
+	measure '% Mitra Tercapai' =
+			DIVIDE ( [Mitra Tercapai], [Mitra Weekly Plan] )
+		formatString: 0.0%
+		displayFolder: Halaman Mitra
+		lineageTag: 0b1b521b-0945-4995-a777-a43eebdf1bc3
+
+	measure 'Label Mitra Tercapai' =
+			FORMAT ( [% Mitra Tercapai], "0.0%" ) & " dari Weekly Plan"
+		displayFolder: Halaman Mitra
+		lineageTag: e45892dc-978a-4a27-9061-8870cca26e4a
+
+	measure 'Label Belum Belanja' =
+			FORMAT ( DIVIDE ( [Mitra Belum Belanja], [Mitra Weekly Plan] ), "0.0%" ) & " dari Weekly Plan"
+		displayFolder: Halaman Mitra
+		lineageTag: fdecf724-be0e-4dc4-9617-3423eaf2a0ec
+
+	measure 'Omset Order MoM %' =
+			-- Omset ORDER bulan ini vs order bulan lalu s.d. tanggal yang sama (tanpa parsial),
+			-- supaya baris total tabel mitra tidak tercampur parsial perusahaan.
+			VAR _ini = [Total Omset]
+			VAR _lalu = [Total Omset Bulan Lalu]
+			RETURN
+			    IF ( ISBLANK ( _ini ) || ISBLANK ( _lalu ), BLANK (), DIVIDE ( _ini - _lalu, _lalu ) )
+		formatString: 0.0%
+		displayFolder: Halaman Mitra
+		lineageTag: 211964a8-ccd4-4739-91a4-f26ce570c6cf
+
+	measure 'Warna MoM Omset Order' =
+			VAR p = [Omset Order MoM %]
+			RETURN
+			    IF ( ISBLANK ( p ), "#8A8F8C", IF ( p >= 0, "#12805C", "#E5484D" ) )
+		displayFolder: Halaman Mitra
+		lineageTag: b7cb52ad-1cea-4b5c-999b-d65dba4f610d
+
+	measure 'SVG Kartu Weekly Plan' =
+			-- Kartu: jumlah mitra di daftar Weekly Plan (sama dengan website).
+			VAR _v = [Mitra Weekly Plan]
+			VAR _num = IF ( ISBLANK ( _v ), "-", FORMAT ( _v, "#,0" ) )
+			VAR _txt = "aktif, punya target / order"
+			VAR _bg = "%23E3F4FC"
+			VAR _fg = "%230B4F7A"
+			VAR _arrow = ""
+			VAR _tx = 88
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
+			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
+			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1.5'/></g>"
+			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & _arrow
+			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Mitra Weekly Plan</text>"
+			        & "</svg>"
+		displayFolder: Halaman Mitra
+		dataCategory: ImageUrl
+		lineageTag: 8c077d69-54a4-4d95-9083-d883aa287361
+
+	measure 'SVG Kartu Belanja' =
+			-- Kartu: mitra belanja (semua, termasuk tanpa target) + MoM.
+			VAR _v = [Mitra Belanja]
+			VAR _num = IF ( ISBLANK ( _v ), "-", FORMAT ( _v, "#,0" ) )
+			VAR _p = [Mitra MoM %]
+			VAR _up = NOT ISBLANK ( _p ) && _p >= 0
+			VAR _bg = IF ( ISBLANK ( _p ), "%23EEF1F3", IF ( _up, "%23DDF3E6", "%23FDE2E2" ) )
+			VAR _fg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
+			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
+			VAR _txt = IF ( ISBLANK ( _p ), "- vs bln lalu", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25 vs bln lalu" )
+			VAR _tx = IF ( ISBLANK ( _p ), 88, 101 )
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
+			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
+			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 8h14l-1 12H6z'/><path d='M9 8V6a3 3 0 0 1 6 0v2'/></g>"
+			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & _arrow
+			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Mitra Belanja</text>"
+			        & "</svg>"
+		displayFolder: Halaman Mitra
+		dataCategory: ImageUrl
+		lineageTag: 99d698ff-d02a-4f0c-bd05-74f51e9e20a5
+
+	measure 'SVG Kartu Belum Belanja' =
+			-- Kartu: mitra Weekly Plan yang omsetnya 0.
+			VAR _v = [Mitra Belum Belanja]
+			VAR _num = IF ( ISBLANK ( _v ), "-", FORMAT ( _v, "#,0" ) )
+			VAR _txt = IF ( [Mitra Weekly Plan] = 0, "- dari Weekly Plan", FORMAT ( DIVIDE ( [Mitra Belum Belanja], [Mitra Weekly Plan] ) * 100, "0.0" ) & "%25 dari Weekly Plan" )
+			VAR _bg = "%23EEF1F3"
+			VAR _fg = "%235F6662"
+			VAR _arrow = ""
+			VAR _tx = 88
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
+			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23EEF1F3'/>"
+			        & "<g transform='translate(30 30)' fill='none' stroke='%235F6662' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 7v6'/><path d='M12 16.5v.5'/></g>"
+			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & _arrow
+			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Belum Belanja</text>"
+			        & "</svg>"
+		displayFolder: Halaman Mitra
+		dataCategory: ImageUrl
+		lineageTag: 22088175-2935-4ec0-a631-d7f26f92268a
+
+	measure 'SVG Kartu Tercapai' =
+			-- Kartu: Tercapai + Over RO.
+			VAR _v = [Mitra Tercapai]
+			VAR _num = IF ( ISBLANK ( _v ), "-", FORMAT ( _v, "#,0" ) )
+			VAR _txt = IF ( [Mitra Weekly Plan] = 0, "- dari Weekly Plan", FORMAT ( DIVIDE ( [Mitra Tercapai], [Mitra Weekly Plan] ) * 100, "0.0" ) & "%25 dari Weekly Plan" )
+			VAR _bg = "%23DDF3E6"
+			VAR _fg = "%2312805C"
+			VAR _arrow = ""
+			VAR _tx = 88
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
+			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23DDF3E6'/>"
+			        & "<g transform='translate(30 30)' fill='none' stroke='%2312805C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M8 12.5l2.7 2.7L16 9.5'/></g>"
+			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & _arrow
+			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Tercapai + Over RO</text>"
+			        & "</svg>"
+		displayFolder: Halaman Mitra
+		dataCategory: ImageUrl
+		lineageTag: 0a537a10-ae38-4919-b060-8796495de224
+
+	measure 'SVG Kartu Omset Order' =
+			-- Kartu: omset order (tanpa parsial) + MoM order.
+			VAR _v = [Total Omset]
+			VAR _num = IF ( ISBLANK ( _v ), "-", "Rp " & FORMAT ( _v, "#,0" ) )
+			VAR _p = [Omset Order MoM %]
+			VAR _up = NOT ISBLANK ( _p ) && _p >= 0
+			VAR _bg = IF ( ISBLANK ( _p ), "%23EEF1F3", IF ( _up, "%23DDF3E6", "%23FDE2E2" ) )
+			VAR _fg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
+			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
+			VAR _txt = IF ( ISBLANK ( _p ), "- vs bln lalu", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25 vs bln lalu" )
+			VAR _tx = IF ( ISBLANK ( _p ), 88, 101 )
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
+			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
+			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='6' width='18' height='13' rx='3'/><path d='M16 12.5h2'/><path d='M6 6V5a2 2 0 0 1 2-2h8'/></g>"
+			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & _arrow
+			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Omset Order (tanpa parsial)</text>"
+			        & "</svg>"
+		displayFolder: Halaman Mitra
+		dataCategory: ImageUrl
+		lineageTag: 21b674b5-dd77-4b20-a95a-bb515016d30a
+
 	column Dummy
 		dataType: string
 		isHidden
