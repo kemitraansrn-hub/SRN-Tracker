@@ -8,7 +8,6 @@ use App\Models\SpecialDeal;
 use App\Models\User;
 use App\Services\NotificationCenter;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -50,6 +49,41 @@ class DevelopmentFollowupLogController extends Controller
 
         NotificationCenter::dismiss($user, 'development_followup_redzone_resolved');
 
+        $rows = $this->rosterRows($request);
+
+        $perPage = 20;
+        $page = (int) $request->input('page', 1);
+        $rowsPage = new LengthAwarePaginator(
+            $rows->forPage($page, $perPage)->values(),
+            $rows->count(),
+            $perPage,
+            $page,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
+
+        return view('development-followup.index', [
+            'rowsPage' => $rowsPage,
+            'q' => trim((string) $request->input('q')),
+            'statusFu' => trim((string) $request->input('status_fu')),
+            'alasanOptions' => self::ALASAN_KENDALA,
+            'kaeOptions' => $user->role === 'kae' ? collect() : User::where('role', 'kae')->orderBy('name')->get(),
+        ]);
+    }
+
+    /**
+     * Baris roster (1 mitra per baris, bukan 1 follow-up per baris) yang
+     * dipakai BARENG oleh index() (dipaginasi) dan export() (semua baris
+     * hasil filter, tanpa paginasi) -- satu sumber kebenaran, biar Excel-nya
+     * selalu sama persis dengan tabel yang tampil di layar (sebelumnya
+     * export() masih pakai query lama yang narik dari tabel log follow-up
+     * langsung, jadi mitra "Belum FU" -- belum punya log sama sekali --
+     * gak pernah kebawa ke Excel; laporan user 2026-11-30).
+     *
+     * @return \Illuminate\Support\Collection<int, object>
+     */
+    private function rosterRows(Request $request): \Illuminate\Support\Collection
+    {
+        $user = $request->user();
         $q = trim((string) $request->input('q'));
         $statusFu = trim((string) $request->input('status_fu'));
 
@@ -111,38 +145,7 @@ class DevelopmentFollowupLogController extends Controller
             $rows = $rows->where('statusTerakhir', $statusFu)->values();
         }
 
-        $perPage = 20;
-        $page = (int) $request->input('page', 1);
-        $rowsPage = new LengthAwarePaginator(
-            $rows->forPage($page, $perPage)->values(),
-            $rows->count(),
-            $perPage,
-            $page,
-            ['path' => $request->url(), 'query' => $request->query()]
-        );
-
-        return view('development-followup.index', [
-            'rowsPage' => $rowsPage,
-            'q' => $q,
-            'statusFu' => $statusFu,
-            'alasanOptions' => self::ALASAN_KENDALA,
-            'kaeOptions' => $user->role === 'kae' ? collect() : User::where('role', 'kae')->orderBy('name')->get(),
-        ]);
-    }
-
-    private function filteredQuery(Request $request): Builder
-    {
-        $user = $request->user();
-
-        return DevelopmentFollowupLog::with(['mitra', 'user'])
-            ->when($user->role === 'kae', fn ($q) => $q->whereHas('mitra', fn ($m) => $m->where('kae_code', $user->kae_code)))
-            ->when($request->filled('mitra_id'), fn ($q) => $q->where('mitra_id', $request->input('mitra_id')))
-            ->when($request->filled('q'), fn ($q) => $q->whereHas('mitra', fn ($m) => $m->where('nama', 'like', '%'.$request->input('q').'%')))
-            ->when($request->filled('status_followup'), fn ($q) => $q->where('status_followup', $request->input('status_followup')))
-            ->when($request->filled('alasan_kendala'), fn ($q) => $q->where('alasan_kendala', $request->input('alasan_kendala')))
-            ->when($user->role !== 'kae' && $request->filled('kae_code'), fn ($q) => $q->whereHas('mitra', fn ($m) => $m->where('kae_code', $request->input('kae_code'))))
-            ->when($request->filled('dari'), fn ($q) => $q->whereDate('tanggal_fu', '>=', $request->input('dari')))
-            ->when($request->filled('sampai'), fn ($q) => $q->whereDate('tanggal_fu', '<=', $request->input('sampai')));
+        return $rows;
     }
 
     public function store(Request $request): RedirectResponse
@@ -267,32 +270,46 @@ class DevelopmentFollowupLogController extends Controller
             ->whereNotIn('id', DevelopmentFollowupLog::mitraIdsSedangRedZone());
     }
 
+    /**
+     * Excel-nya sekarang 1 baris per MITRA (sama kayak tabel di layar),
+     * BUKAN 1 baris per follow-up lagi -- biar mitra "Belum FU" (belum
+     * punya catatan follow-up sama sekali) tetap kebawa ke Excel, bukan
+     * cuma yang udah pernah dicatat, 2026-11-30.
+     */
     public function export(Request $request): StreamedResponse
     {
-        $logs = $this->filteredQuery($request)->orderBy('tanggal_fu')->get();
+        $rows = $this->rosterRows($request);
 
-        $headers = ['Tanggal', 'Minggu', 'Dicatat Oleh', 'Nama Mitra', 'Status FU', 'Alasan / Kendala', 'Catatan'];
+        $headers = ['Kode Mitra', 'Nama Mitra', 'Alamat', 'Segmen', 'No. WA', 'KAE', 'Status FU Terakhir', 'Red Zone?', 'Total Follow-up', 'Tanggal FU Terakhir', 'Alasan/Kendala Terakhir', 'Catatan Terakhir'];
 
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Follow Up Development');
         $sheet->fromArray($headers, null, 'A1');
-        $sheet->getStyle('A1:G1')->getFont()->setBold(true);
-        $sheet->getStyle('A1:G1')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('EBE5EF');
-        foreach ([14, 10, 18, 24, 12, 28, 40] as $col => $width) {
+        $sheet->getStyle('A1:L1')->getFont()->setBold(true);
+        $sheet->getStyle('A1:L1')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('EBE5EF');
+        foreach ([14, 24, 28, 12, 16, 10, 16, 10, 12, 16, 24, 40] as $col => $width) {
             $sheet->getColumnDimensionByColumn($col + 1)->setWidth($width);
         }
 
         $row = 2;
-        foreach ($logs as $log) {
+        foreach ($rows as $r) {
+            $m = $r->mitra;
+            $lastLog = $r->logs->last();
+
             $sheet->fromArray([
-                $log->tanggal_fu->format('d/m/Y'),
-                $log->minggu,
-                $log->user->name ?? '—',
-                $log->mitra->nama ?? '—',
-                $log->status_followup,
-                $log->alasan_kendala,
-                $log->catatan,
+                $m->kode_mitra,
+                $m->nama,
+                $m->alamat,
+                $r->segmen,
+                $m->no_wa,
+                $r->kae,
+                $r->statusTerakhir,
+                $r->sedangRedZone ? 'Ya' : '-',
+                $r->logs->count(),
+                $lastLog?->tanggal_fu?->format('d/m/Y'),
+                $lastLog?->alasan_kendala,
+                $lastLog?->catatan,
             ], null, 'A'.$row);
             $row++;
         }
