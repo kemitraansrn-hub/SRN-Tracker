@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\TargetBulanan;
+use App\Models\User;
+use App\Services\SpecialDealPerformanceService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
@@ -270,12 +272,49 @@ class PowerBiController extends Controller
         return response()->json($rows);
     }
 
-    /** Dimensi KAE, termasuk baris "-" (Tanpa KAE) supaya relasi gak blank. */
+    /**
+     * Dimensi KAE, termasuk baris "-" (Tanpa KAE) supaya relasi gak blank.
+     * target_mitra_aktif = users.target_mitra_aktif (User::kaeTargetAktifMap,
+     * sama dengan kartu Pencapaian KAE di Sales Overview).
+     */
     public function kae(): JsonResponse
     {
+        $targetAktif = User::kaeTargetAktifMap();
+
         $rows = collect($this->kaeNames())
-            ->map(fn ($nama, $code) => ['kae_code' => (string) $code, 'kae_nama' => $nama])
+            ->map(fn ($nama, $code) => [
+                'kae_code' => (string) $code,
+                'kae_nama' => $nama,
+                'target_mitra_aktif' => isset($targetAktif[$code]) ? (int) $targetAktif[$code] : null,
+            ])
             ->values();
+
+        return response()->json($rows);
+    }
+
+    /**
+     * 1 baris = 1 bulan x 1 KAE: jumlah Reaktivasi & New Mitra, dihitung
+     * PAKAI SpecialDealPerformanceService::reactivationCandidates() yang
+     * sama dengan kartu Pencapaian KAE di Sales Overview (KAE = mitra.kae_code).
+     */
+    public function reaktivasiKae(Request $request): JsonResponse
+    {
+        [$start, $end] = $this->range($request);
+
+        $rows = [];
+        for ($m = $start->startOfMonth(); $m <= $end; $m = $m->addMonth()) {
+            $perKae = SpecialDealPerformanceService::reactivationCandidates($m->month, $m->year)
+                ->groupBy(fn ($r) => ($r->kae_code ?? '') === '' ? self::NO_KAE : $r->kae_code);
+
+            foreach ($perKae as $code => $list) {
+                $rows[] = [
+                    'bulan' => $m->format('Y-m-01'),
+                    'kae_code' => (string) $code,
+                    'reaktivasi' => $list->where('is_new_mitra', false)->count(),
+                    'new_mitra' => $list->where('is_new_mitra', true)->count(),
+                ];
+            }
+        }
 
         return response()->json($rows);
     }

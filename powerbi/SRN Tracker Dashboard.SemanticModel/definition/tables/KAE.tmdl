@@ -13,12 +13,19 @@ table KAE
 		summarizeBy: none
 		sourceColumn: kae_nama
 
+	column target_mitra_aktif
+		dataType: int64
+		formatString: #,0
+		lineageTag: 733673d4-3ada-4b06-bfea-bb04699b19aa
+		summarizeBy: sum
+		sourceColumn: target_mitra_aktif
+
 	partition KAE = m
 		mode: import
 		source =
 				let
-				    Sumber = fnApiTabel("kae", {"kae_code", "kae_nama"}, false),
-				    Tipe = Table.TransformColumnTypes(Sumber, {{"kae_code", type text}, {"kae_nama", type text}}, "en-US")
+				    Sumber = fnApiTabel("kae", {"kae_code", "kae_nama", "target_mitra_aktif"}, false),
+				    Tipe = Table.TransformColumnTypes(Sumber, {{"kae_code", type text}, {"kae_nama", type text}, {"target_mitra_aktif", Int64.Type}}, "en-US")
 				in
 				    Tipe
 

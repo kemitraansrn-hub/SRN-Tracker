@@ -1,0 +1,45 @@
+table 'Reaktivasi KAE'
+	lineageTag: 5067009b-1e36-488b-8547-89549c971bc9
+
+	column bulan
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: f4fe924f-fa8a-4948-8a98-d397921fc300
+		summarizeBy: none
+		sourceColumn: bulan
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column kae_code
+		dataType: string
+		isHidden
+		lineageTag: 592a288e-6f0e-402e-bd71-64c7fd6ec5b9
+		summarizeBy: none
+		sourceColumn: kae_code
+
+	column reaktivasi
+		dataType: int64
+		formatString: #,0
+		lineageTag: 82c41a3a-c657-4b32-a0c2-ec89c9f76b54
+		summarizeBy: sum
+		sourceColumn: reaktivasi
+
+	column new_mitra
+		dataType: int64
+		formatString: #,0
+		lineageTag: 6c9b5576-2571-4c55-b8ad-054619a795e0
+		summarizeBy: sum
+		sourceColumn: new_mitra
+
+	partition 'Reaktivasi KAE' = m
+		mode: import
+		source =
+				let
+				    Sumber = fnApiTabel("reaktivasi-kae", {"bulan", "kae_code", "reaktivasi", "new_mitra"}, false),
+				    Tipe = Table.TransformColumnTypes(Sumber, {{"bulan", type date}, {"kae_code", type text}, {"reaktivasi", Int64.Type}, {"new_mitra", Int64.Type}}, "en-US")
+				in
+				    Tipe
+
+	annotation PBI_ResultType = Table
+

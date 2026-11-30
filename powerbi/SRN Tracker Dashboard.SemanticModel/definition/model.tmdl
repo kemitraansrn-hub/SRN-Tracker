@@ -34,6 +34,7 @@ ref table Segmen
 ref table Kalender
 ref table Wilayah
 ref table 'Status Belanja'
+ref table 'Reaktivasi KAE'
 
 ref cultureInfo en-US
 

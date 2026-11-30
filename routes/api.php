@@ -21,4 +21,5 @@ Route::prefix('powerbi')
         Route::get('mitra', 'mitra');
         Route::get('produk', 'produk');
         Route::get('kae', 'kae');
+        Route::get('reaktivasi-kae', 'reaktivasiKae');
     });

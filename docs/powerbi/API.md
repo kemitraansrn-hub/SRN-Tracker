@@ -112,12 +112,20 @@ curl -H "X-API-KEY: KUNCI" "https://srn.perusahaan.com/api/powerbi/omset-bulanan
 ```
 
 ### 8. `GET /api/powerbi/kae` (tanpa filter tanggal)
-Termasuk baris `"-"` = Tanpa KAE.
+Termasuk baris `"-"` = Tanpa KAE. `target_mitra_aktif` = target mitra aktif per KAE (users.target_mitra_aktif).
 ```json
 [
-  {"kae_code":"B","kae_nama":"Dita"},
-  {"kae_code":"C","kae_nama":"Nindya"},
-  {"kae_code":"-","kae_nama":"Tanpa KAE"}
+  {"kae_code":"B","kae_nama":"Dita","target_mitra_aktif":110},
+  {"kae_code":"C","kae_nama":"Nindya","target_mitra_aktif":90},
+  {"kae_code":"-","kae_nama":"Tanpa KAE","target_mitra_aktif":null}
+]
+```
+
+### 9. `GET /api/powerbi/reaktivasi-kae`
+1 baris = 1 bulan × 1 KAE. Dihitung dengan `SpecialDealPerformanceService::reactivationCandidates()` yang sama dengan kartu Pencapaian KAE di Sales Overview (KAE = `mitra.kae_code`).
+```json
+[
+  {"bulan":"2026-11-01","kae_code":"B","reaktivasi":6,"new_mitra":3}
 ]
 ```
 

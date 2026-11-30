@@ -62,3 +62,10 @@ relationship rel_penjualan_produk_produk
 	fromColumn: 'Penjualan Produk'.produk_id
 	toColumn: Produk.produk_id
 
+relationship rel_reaktivasi_kae_kalender
+	fromColumn: 'Reaktivasi KAE'.bulan
+	toColumn: Kalender.Tanggal
+
+relationship rel_reaktivasi_kae_kae
+	fromColumn: 'Reaktivasi KAE'.kae_code
+	toColumn: KAE.kae_code
