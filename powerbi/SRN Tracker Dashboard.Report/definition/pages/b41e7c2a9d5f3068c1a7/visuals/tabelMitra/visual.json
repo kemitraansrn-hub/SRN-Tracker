@@ -261,7 +261,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "11D"
                 }
               }
             },
@@ -281,7 +281,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "11D"
                 }
               }
             }
@@ -398,7 +398,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "90D"
+                  "Value": "99D"
                 }
               }
             }
@@ -412,7 +412,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "230D"
+                  "Value": "253D"
                 }
               }
             }
@@ -426,7 +426,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "130D"
+                  "Value": "143D"
                 }
               }
             }
@@ -440,7 +440,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "80D"
+                  "Value": "88D"
                 }
               }
             }
@@ -454,7 +454,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "150D"
+                  "Value": "165D"
                 }
               }
             }
@@ -468,7 +468,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "120D"
+                  "Value": "132D"
                 }
               }
             }
@@ -482,7 +482,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "130D"
+                  "Value": "143D"
                 }
               }
             }
@@ -496,7 +496,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "70D"
+                  "Value": "77D"
                 }
               }
             }
@@ -510,7 +510,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "60D"
+                  "Value": "66D"
                 }
               }
             }
@@ -524,7 +524,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "120D"
+                  "Value": "132D"
                 }
               }
             }
@@ -538,7 +538,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "70D"
+                  "Value": "77D"
                 }
               }
             }
@@ -566,7 +566,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "110D"
+                  "Value": "121D"
                 }
               }
             }
@@ -672,7 +672,32 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'urut omset tertinggi · klik judul kolom untuk ganti urutan'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#8A8F8C'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10.5D"
                 }
               }
             }
@@ -692,7 +717,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Semua Mitra · urut omset tertinggi · klik judul kolom untuk ganti urutan'"
+                  "Value": "'Semua Mitra'"
                 }
               }
             },
@@ -710,7 +735,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "13D"
+                  "Value": "14D"
                 }
               }
             },

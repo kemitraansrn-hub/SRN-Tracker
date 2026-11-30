@@ -3,9 +3,9 @@
   "name": "infoProduk",
   "position": {
     "x": 26,
-    "y": 790,
+    "y": 646,
     "z": 14,
-    "height": 256,
+    "height": 400,
     "width": 190,
     "tabOrder": 14
   },
@@ -21,7 +21,7 @@
                   {
                     "value": "Cara hitung",
                     "textStyle": {
-                      "fontSize": "12pt",
+                      "fontSize": "13pt",
                       "color": "#FFFFFF",
                       "fontWeight": "bold"
                     }
@@ -33,7 +33,7 @@
                   {
                     "value": "sama dengan website",
                     "textStyle": {
-                      "fontSize": "9pt",
+                      "fontSize": "10.5pt",
                       "color": "#9FDCF7"
                     }
                   }
@@ -55,7 +55,7 @@
                   {
                     "value": "Omset produk = jumlah subtotal item order (= omset order, tanpa parsial).",
                     "textStyle": {
-                      "fontSize": "9pt",
+                      "fontSize": "10.5pt",
                       "color": "#FFFFFF"
                     }
                   }
@@ -77,7 +77,7 @@
                   {
                     "value": "Brand = brand di order, sama dengan Sales Overview.",
                     "textStyle": {
-                      "fontSize": "9pt",
+                      "fontSize": "10.5pt",
                       "color": "#FFFFFF"
                     }
                   }
@@ -99,7 +99,7 @@
                   {
                     "value": "% vs bln lalu: bulan lalu dihitung s.d. tanggal yang sama dengan hari ini.",
                     "textStyle": {
-                      "fontSize": "8pt",
+                      "fontSize": "10pt",
                       "color": "#9FDCF7"
                     }
                   }

@@ -21,7 +21,7 @@
                   {
                     "value": "Info omset",
                     "textStyle": {
-                      "fontSize": "12pt",
+                      "fontSize": "13pt",
                       "color": "#FFFFFF",
                       "fontWeight": "bold"
                     }
@@ -33,7 +33,7 @@
                   {
                     "value": "order + parsial, sesuai Dashboard SRN",
                     "textStyle": {
-                      "fontSize": "9pt",
+                      "fontSize": "10.5pt",
                       "color": "#9FDCF7"
                     }
                   }

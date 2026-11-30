@@ -290,12 +290,12 @@ table Ukuran
 			VAR _o = [Omset Real]
 			VAR _w = ROUND ( 396 * MIN ( 1, MAX ( 0, _p ) ), 0 )
 			RETURN
-			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='396' height='64' viewBox='0 0 396 64'>"
-			        & "<text x='0' y='16' font-family='Segoe UI' font-size='13' font-weight='600' fill='%231A1A1A'>Target Real<tspan font-weight='400' font-size='11' fill='%238A8F8C'>  (order + parsial)</tspan></text>"
-			        & "<text x='396' y='18' text-anchor='end' font-family='Segoe UI' font-size='20' font-weight='700' fill='%23EE9022'>" & IF ( ISBLANK ( _p ), "-", FORMAT ( _p * 100, "0.0" ) & "%25" ) & "</text>"
-			        & "<rect x='0' y='28' width='396' height='12' rx='6' fill='%23FDEBD7'/>"
-			        & "<rect x='0' y='28' width='" & MAX ( _w, 12 * ( _w > 0 ) ) & "' height='12' rx='6' fill='%23EE9022'/>"
-			        & "<text x='0' y='60' font-family='Segoe UI' font-size='11' fill='%238A8F8C'>Rp " & IF ( ISBLANK ( _o ), "-", FORMAT ( _o, "#,0" ) ) & " dari target Rp " & IF ( ISBLANK ( _t ), "-", FORMAT ( _t, "#,0" ) ) & "</text>"
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='396' height='76' viewBox='0 0 396 76'>"
+			        & "<text x='0' y='19' font-family='Segoe UI' font-size='15' font-weight='600' fill='%231A1A1A'>Target Real<tspan font-weight='400' font-size='13' fill='%238A8F8C'>  (order + parsial)</tspan></text>"
+			        & "<text x='396' y='22' text-anchor='end' font-family='Segoe UI' font-size='24' font-weight='700' fill='%23EE9022'>" & IF ( ISBLANK ( _p ), "-", FORMAT ( _p * 100, "0.0" ) & "%25" ) & "</text>"
+			        & "<rect x='0' y='33' width='396' height='14' rx='7' fill='%23FDEBD7'/>"
+			        & "<rect x='0' y='33' width='" & MAX ( _w, 14 * ( _w > 0 ) ) & "' height='14' rx='7' fill='%23EE9022'/>"
+			        & "<text x='0' y='70' font-family='Segoe UI' font-size='13' fill='%238A8F8C'>Rp " & IF ( ISBLANK ( _o ), "-", FORMAT ( _o, "#,0" ) ) & " dari target Rp " & IF ( ISBLANK ( _t ), "-", FORMAT ( _t, "#,0" ) ) & "</text>"
 			        & "</svg>"
 		displayFolder: Visual SVG
 		lineageTag: ee993465-d79b-4733-927f-8c3b97e8af18
@@ -325,17 +325,18 @@ table Ukuran
 			VAR _pillFg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
 			VAR _arrow = IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" )
 			VAR _pct = IF ( ISBLANK ( _p ), "-", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25" )
+			VAR _pw = 41 + LEN ( SUBSTITUTE ( _pct, "%25", "%" ) ) * 8.8 + 12
 			VAR _num = IF ( ISBLANK ( _v ), "-", FORMAT ( _v, "#,0" ) )
 			RETURN
 			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='210' viewBox='0 0 420 210'>"
 			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%231C6A99'/>"
 			        & "<g transform='translate(30 30)' fill='none' stroke='%239FDCF7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='6' width='18' height='13' rx='3'/><path d='M16 12.5h2'/><path d='M6 6V5a2 2 0 0 1 2-2h8'/></g>"
-			        & "<rect x='20' y='80' width='78' height='22' rx='11' fill='" & _pillBg & "'/>"
-			        & "<path transform='translate(30 87)' d='" & _arrow & "' fill='" & _pillFg & "'/>"
-			        & "<text x='43' y='95.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _pillFg & "'>" & _pct & "</text>"
-			        & "<text x='106' y='95.5' font-family='Segoe UI' font-size='11' fill='%239FDCF7'>vs bln lalu</text>"
+			        & "<rect x='20' y='77' width='" & _pw & "' height='30' rx='15' fill='" & _pillBg & "'/>"
+			        & "<path transform='translate(32 87.5) scale(1.3)' d='" & _arrow & "' fill='" & _pillFg & "'/>"
+			        & "<text x='49' y='97.5' font-family='Segoe UI' font-size='15' font-weight='700' fill='" & _pillFg & "'>" & _pct & "</text>"
+			        & "<text x='" & ( 30 + _pw ) & "' y='97.5' font-family='Segoe UI' font-size='14' fill='%239FDCF7'>vs bln lalu</text>"
 			        & "<text x='20' y='158' font-family='Segoe UI Semibold, Segoe UI' font-size='40' font-weight='600' fill='%23FFFFFF'>" & _num & "</text>"
-			        & "<text x='20' y='188' font-family='Segoe UI' font-size='13' fill='%239FDCF7'>Omset Real (Rp) - order + parsial</text>"
+			        & "<text x='20' y='192' font-family='Segoe UI' font-size='15' fill='%239FDCF7'>Omset Real (Rp) - order + parsial</text>"
 			        & "</svg>"
 		displayFolder: Visual SVG
 		lineageTag: 33b1c221-8e4b-4497-aea1-41c486222a10
@@ -350,17 +351,18 @@ table Ukuran
 			VAR _pillFg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
 			VAR _arrow = IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" )
 			VAR _pct = IF ( ISBLANK ( _p ), "-", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25" )
+			VAR _pw = 41 + LEN ( SUBSTITUTE ( _pct, "%25", "%" ) ) * 8.8 + 12
 			VAR _num = IF ( ISBLANK ( _v ), "-", FORMAT ( _v, "#,0" ) )
 			RETURN
 			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='248' height='210' viewBox='0 0 248 210'>"
 			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
 			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 8h14l-1 12H6z'/><path d='M9 8V6a3 3 0 0 1 6 0v2'/></g>"
-			        & "<rect x='20' y='80' width='78' height='22' rx='11' fill='" & _pillBg & "'/>"
-			        & "<path transform='translate(30 87)' d='" & _arrow & "' fill='" & _pillFg & "'/>"
-			        & "<text x='43' y='95.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _pillFg & "'>" & _pct & "</text>"
-			        & "<text x='106' y='95.5' font-family='Segoe UI' font-size='11' fill='%238A8F8C'>vs bln lalu</text>"
+			        & "<rect x='20' y='77' width='" & _pw & "' height='30' rx='15' fill='" & _pillBg & "'/>"
+			        & "<path transform='translate(32 87.5) scale(1.3)' d='" & _arrow & "' fill='" & _pillFg & "'/>"
+			        & "<text x='49' y='97.5' font-family='Segoe UI' font-size='15' font-weight='700' fill='" & _pillFg & "'>" & _pct & "</text>"
+			        & "<text x='" & ( 30 + _pw ) & "' y='97.5' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>vs bln lalu</text>"
 			        & "<text x='20' y='158' font-family='Segoe UI Semibold, Segoe UI' font-size='32' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
-			        & "<text x='20' y='188' font-family='Segoe UI' font-size='13' fill='%238A8F8C'>Jumlah Order</text>"
+			        & "<text x='20' y='192' font-family='Segoe UI' font-size='15' fill='%238A8F8C'>Jumlah Order</text>"
 			        & "</svg>"
 		displayFolder: Visual SVG
 		lineageTag: baeb327f-d305-40cf-a55c-be3ef7f0c1af
@@ -375,17 +377,18 @@ table Ukuran
 			VAR _pillFg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
 			VAR _arrow = IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" )
 			VAR _pct = IF ( ISBLANK ( _p ), "-", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25" )
+			VAR _pw = 41 + LEN ( SUBSTITUTE ( _pct, "%25", "%" ) ) * 8.8 + 12
 			VAR _num = IF ( ISBLANK ( _v ), "-", FORMAT ( _v, "#,0" ) )
 			RETURN
 			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='248' height='210' viewBox='0 0 248 210'>"
 			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
 			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='3.5'/><path d='M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6'/><circle cx='17' cy='9' r='2.5'/><path d='M16 14.2c2.8.3 5 2.6 5 5.8'/></g>"
-			        & "<rect x='20' y='80' width='78' height='22' rx='11' fill='" & _pillBg & "'/>"
-			        & "<path transform='translate(30 87)' d='" & _arrow & "' fill='" & _pillFg & "'/>"
-			        & "<text x='43' y='95.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _pillFg & "'>" & _pct & "</text>"
-			        & "<text x='106' y='95.5' font-family='Segoe UI' font-size='11' fill='%238A8F8C'>vs bln lalu</text>"
+			        & "<rect x='20' y='77' width='" & _pw & "' height='30' rx='15' fill='" & _pillBg & "'/>"
+			        & "<path transform='translate(32 87.5) scale(1.3)' d='" & _arrow & "' fill='" & _pillFg & "'/>"
+			        & "<text x='49' y='97.5' font-family='Segoe UI' font-size='15' font-weight='700' fill='" & _pillFg & "'>" & _pct & "</text>"
+			        & "<text x='" & ( 30 + _pw ) & "' y='97.5' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>vs bln lalu</text>"
 			        & "<text x='20' y='158' font-family='Segoe UI Semibold, Segoe UI' font-size='32' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
-			        & "<text x='20' y='188' font-family='Segoe UI' font-size='13' fill='%238A8F8C'>Mitra Belanja</text>"
+			        & "<text x='20' y='192' font-family='Segoe UI' font-size='15' fill='%238A8F8C'>Mitra Belanja</text>"
 			        & "</svg>"
 		displayFolder: Visual SVG
 		lineageTag: 044f1820-7852-43db-854f-945aaacc9f0c
@@ -400,17 +403,18 @@ table Ukuran
 			VAR _pillFg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
 			VAR _arrow = IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" )
 			VAR _pct = IF ( ISBLANK ( _p ), "-", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25" )
+			VAR _pw = 41 + LEN ( SUBSTITUTE ( _pct, "%25", "%" ) ) * 8.8 + 12
 			VAR _num = IF ( ISBLANK ( _v ), "-", FORMAT ( _v, "#,0" ) )
 			RETURN
 			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='248' height='210' viewBox='0 0 248 210'>"
 			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
 			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 3h12v18l-3-2-3 2-3-2-3 2z'/><path d='M9 8h6M9 12h6M9 16h3'/></g>"
-			        & "<rect x='20' y='80' width='78' height='22' rx='11' fill='" & _pillBg & "'/>"
-			        & "<path transform='translate(30 87)' d='" & _arrow & "' fill='" & _pillFg & "'/>"
-			        & "<text x='43' y='95.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _pillFg & "'>" & _pct & "</text>"
-			        & "<text x='106' y='95.5' font-family='Segoe UI' font-size='11' fill='%238A8F8C'>vs bln lalu</text>"
+			        & "<rect x='20' y='77' width='" & _pw & "' height='30' rx='15' fill='" & _pillBg & "'/>"
+			        & "<path transform='translate(32 87.5) scale(1.3)' d='" & _arrow & "' fill='" & _pillFg & "'/>"
+			        & "<text x='49' y='97.5' font-family='Segoe UI' font-size='15' font-weight='700' fill='" & _pillFg & "'>" & _pct & "</text>"
+			        & "<text x='" & ( 30 + _pw ) & "' y='97.5' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>vs bln lalu</text>"
 			        & "<text x='20' y='158' font-family='Segoe UI Semibold, Segoe UI' font-size='32' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
-			        & "<text x='20' y='188' font-family='Segoe UI' font-size='13' fill='%238A8F8C'>Rata-rata per Order (Rp)</text>"
+			        & "<text x='20' y='192' font-family='Segoe UI' font-size='15' fill='%238A8F8C'>Rata-rata per Order (Rp)</text>"
 			        & "</svg>"
 		displayFolder: Visual SVG
 		lineageTag: d24f008a-58b1-40e9-a094-5f9ef18d3cb1
@@ -554,16 +558,16 @@ table Ukuran
 			VAR _fg = "%230B4F7A"
 			VAR _arrow = ""
 			VAR _tx = 88
-			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 7.4 + 14
 			RETURN
 			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
 			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
 			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1.5'/></g>"
-			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & "<rect x='76' y='28' width='" & _w & "' height='28' rx='14' fill='" & _bg & "'/>"
 			        & _arrow
-			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
-			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
-			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Mitra Weekly Plan</text>"
+			        & "<text x='" & _tx & "' y='46.8' font-family='Segoe UI' font-size='13' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='30' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='136' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>Mitra Weekly Plan</text>"
 			        & "</svg>"
 		displayFolder: Halaman Mitra
 		lineageTag: 8c077d69-54a4-4d95-9083-d883aa287361
@@ -577,19 +581,19 @@ table Ukuran
 			VAR _up = NOT ISBLANK ( _p ) && _p >= 0
 			VAR _bg = IF ( ISBLANK ( _p ), "%23EEF1F3", IF ( _up, "%23DDF3E6", "%23FDE2E2" ) )
 			VAR _fg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
-			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
+			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37.5) scale(1.15)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
 			VAR _txt = IF ( ISBLANK ( _p ), "- vs bln lalu", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25 vs bln lalu" )
-			VAR _tx = IF ( ISBLANK ( _p ), 88, 101 )
-			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			VAR _tx = IF ( ISBLANK ( _p ), 88, 102 )
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 7.4 + 14
 			RETURN
 			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
 			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
 			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 8h14l-1 12H6z'/><path d='M9 8V6a3 3 0 0 1 6 0v2'/></g>"
-			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & "<rect x='76' y='28' width='" & _w & "' height='28' rx='14' fill='" & _bg & "'/>"
 			        & _arrow
-			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
-			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
-			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Mitra Belanja</text>"
+			        & "<text x='" & _tx & "' y='46.8' font-family='Segoe UI' font-size='13' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='30' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='136' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>Mitra Belanja</text>"
 			        & "</svg>"
 		displayFolder: Halaman Mitra
 		lineageTag: 99d698ff-d02a-4f0c-bd05-74f51e9e20a5
@@ -604,16 +608,16 @@ table Ukuran
 			VAR _fg = "%235F6662"
 			VAR _arrow = ""
 			VAR _tx = 88
-			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 7.4 + 14
 			RETURN
 			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
 			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23EEF1F3'/>"
 			        & "<g transform='translate(30 30)' fill='none' stroke='%235F6662' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 7v6'/><path d='M12 16.5v.5'/></g>"
-			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & "<rect x='76' y='28' width='" & _w & "' height='28' rx='14' fill='" & _bg & "'/>"
 			        & _arrow
-			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
-			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
-			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Belum Belanja</text>"
+			        & "<text x='" & _tx & "' y='46.8' font-family='Segoe UI' font-size='13' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='30' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='136' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>Belum Belanja</text>"
 			        & "</svg>"
 		displayFolder: Halaman Mitra
 		lineageTag: 22088175-2935-4ec0-a631-d7f26f92268a
@@ -628,16 +632,16 @@ table Ukuran
 			VAR _fg = "%2312805C"
 			VAR _arrow = ""
 			VAR _tx = 88
-			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 7.4 + 14
 			RETURN
 			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
 			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23DDF3E6'/>"
 			        & "<g transform='translate(30 30)' fill='none' stroke='%2312805C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M8 12.5l2.7 2.7L16 9.5'/></g>"
-			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & "<rect x='76' y='28' width='" & _w & "' height='28' rx='14' fill='" & _bg & "'/>"
 			        & _arrow
-			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
-			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
-			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Tercapai + Over RO</text>"
+			        & "<text x='" & _tx & "' y='46.8' font-family='Segoe UI' font-size='13' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='30' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='136' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>Tercapai + Over RO</text>"
 			        & "</svg>"
 		displayFolder: Halaman Mitra
 		lineageTag: 0a537a10-ae38-4919-b060-8796495de224
@@ -651,19 +655,19 @@ table Ukuran
 			VAR _up = NOT ISBLANK ( _p ) && _p >= 0
 			VAR _bg = IF ( ISBLANK ( _p ), "%23EEF1F3", IF ( _up, "%23DDF3E6", "%23FDE2E2" ) )
 			VAR _fg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
-			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
+			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37.5) scale(1.15)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
 			VAR _txt = IF ( ISBLANK ( _p ), "- vs bln lalu", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25 vs bln lalu" )
-			VAR _tx = IF ( ISBLANK ( _p ), 88, 101 )
-			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			VAR _tx = IF ( ISBLANK ( _p ), 88, 102 )
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 7.4 + 14
 			RETURN
 			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
 			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
 			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='6' width='18' height='13' rx='3'/><path d='M16 12.5h2'/><path d='M6 6V5a2 2 0 0 1 2-2h8'/></g>"
-			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & "<rect x='76' y='28' width='" & _w & "' height='28' rx='14' fill='" & _bg & "'/>"
 			        & _arrow
-			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
-			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
-			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Omset Order (tanpa parsial)</text>"
+			        & "<text x='" & _tx & "' y='46.8' font-family='Segoe UI' font-size='13' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='30' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='136' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>Omset Order (tanpa parsial)</text>"
 			        & "</svg>"
 		displayFolder: Halaman Mitra
 		lineageTag: 21b674b5-dd77-4b20-a95a-bb515016d30a
@@ -820,19 +824,19 @@ table Ukuran
 			VAR _up = NOT ISBLANK ( _p ) && _p >= 0
 			VAR _bg = IF ( ISBLANK ( _p ), "%23EEF1F3", IF ( _up, "%23DDF3E6", "%23FDE2E2" ) )
 			VAR _fg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
-			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
+			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37.5) scale(1.15)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
 			VAR _txt = IF ( ISBLANK ( _p ), "- vs bln lalu", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25 vs bln lalu" )
-			VAR _tx = IF ( ISBLANK ( _p ), 88, 101 )
-			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			VAR _tx = IF ( ISBLANK ( _p ), 88, 102 )
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 7.4 + 14
 			RETURN
 			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
 			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
 			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='6' width='18' height='13' rx='3'/><path d='M16 12.5h2'/><path d='M6 6V5a2 2 0 0 1 2-2h8'/></g>"
-			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & "<rect x='76' y='28' width='" & _w & "' height='28' rx='14' fill='" & _bg & "'/>"
 			        & _arrow
-			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
-			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
-			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Omset Produk</text>"
+			        & "<text x='" & _tx & "' y='46.8' font-family='Segoe UI' font-size='13' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='30' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='136' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>Omset Produk</text>"
 			        & "</svg>"
 		displayFolder: Halaman Produk
 		lineageTag: 16a8493c-bb36-45c5-b120-3ced2df8c069
@@ -846,19 +850,19 @@ table Ukuran
 			VAR _up = NOT ISBLANK ( _p ) && _p >= 0
 			VAR _bg = IF ( ISBLANK ( _p ), "%23EEF1F3", IF ( _up, "%23DDF3E6", "%23FDE2E2" ) )
 			VAR _fg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
-			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
+			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37.5) scale(1.15)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
 			VAR _txt = IF ( ISBLANK ( _p ), "- vs bln lalu", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25 vs bln lalu" )
-			VAR _tx = IF ( ISBLANK ( _p ), 88, 101 )
-			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			VAR _tx = IF ( ISBLANK ( _p ), 88, 102 )
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 7.4 + 14
 			RETURN
 			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
 			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23FDEFDF'/>"
 			        & "<g transform='translate(30 30)' fill='none' stroke='%23B8650A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 8l-9-5-9 5 9 5z'/><path d='M3 8v8l9 5 9-5V8'/><path d='M12 13v8'/></g>"
-			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & "<rect x='76' y='28' width='" & _w & "' height='28' rx='14' fill='" & _bg & "'/>"
 			        & _arrow
-			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
-			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
-			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Qty Terjual</text>"
+			        & "<text x='" & _tx & "' y='46.8' font-family='Segoe UI' font-size='13' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='30' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='136' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>Qty Terjual</text>"
 			        & "</svg>"
 		displayFolder: Halaman Produk
 		lineageTag: a9c1fd1f-5709-441e-8e0f-55d3229aade5
@@ -872,19 +876,19 @@ table Ukuran
 			VAR _up = NOT ISBLANK ( _p ) && _p >= 0
 			VAR _bg = IF ( ISBLANK ( _p ), "%23EEF1F3", IF ( _up, "%23DDF3E6", "%23FDE2E2" ) )
 			VAR _fg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
-			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
+			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37.5) scale(1.15)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
 			VAR _txt = IF ( ISBLANK ( _p ), "- vs bln lalu", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25 vs bln lalu" )
-			VAR _tx = IF ( ISBLANK ( _p ), 88, 101 )
-			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			VAR _tx = IF ( ISBLANK ( _p ), 88, 102 )
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 7.4 + 14
 			RETURN
 			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
 			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
 			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 12V4h8l10 10-8 8z'/><circle cx='7.5' cy='8.5' r='1.5'/></g>"
-			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & "<rect x='76' y='28' width='" & _w & "' height='28' rx='14' fill='" & _bg & "'/>"
 			        & _arrow
-			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
-			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
-			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>SKU Terjual</text>"
+			        & "<text x='" & _tx & "' y='46.8' font-family='Segoe UI' font-size='13' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='30' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='136' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>SKU Terjual</text>"
 			        & "</svg>"
 		displayFolder: Halaman Produk
 		lineageTag: 2bc1fa62-71b9-4f1a-b243-98b4f5907595
@@ -898,19 +902,19 @@ table Ukuran
 			VAR _up = NOT ISBLANK ( _p ) && _p >= 0
 			VAR _bg = IF ( ISBLANK ( _p ), "%23EEF1F3", IF ( _up, "%23DDF3E6", "%23FDE2E2" ) )
 			VAR _fg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
-			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
+			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37.5) scale(1.15)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
 			VAR _txt = IF ( ISBLANK ( _p ), "- vs bln lalu", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25 vs bln lalu" )
-			VAR _tx = IF ( ISBLANK ( _p ), 88, 101 )
-			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			VAR _tx = IF ( ISBLANK ( _p ), 88, 102 )
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 7.4 + 14
 			RETURN
 			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
 			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
 			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='3.5'/><path d='M2.5 20a6.5 6.5 0 0 1 13 0'/><path d='M16 4.5a3.5 3.5 0 0 1 0 7'/><path d='M18 14.5a6.5 6.5 0 0 1 3.5 5.5'/></g>"
-			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & "<rect x='76' y='28' width='" & _w & "' height='28' rx='14' fill='" & _bg & "'/>"
 			        & _arrow
-			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
-			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
-			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Mitra Pembeli</text>"
+			        & "<text x='" & _tx & "' y='46.8' font-family='Segoe UI' font-size='13' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='30' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='136' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>Mitra Pembeli</text>"
 			        & "</svg>"
 		displayFolder: Halaman Produk
 		lineageTag: c7b6959d-653b-4151-b7fc-06aeb3ff2417
@@ -925,16 +929,16 @@ table Ukuran
 			VAR _fg = "%235F6662"
 			VAR _arrow = ""
 			VAR _tx = 88
-			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 7.4 + 14
 			RETURN
 			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
 			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23EEF1F3'/>"
 			        & "<g transform='translate(30 30)' fill='none' stroke='%235F6662' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 7v6'/><path d='M12 16.5v.5'/></g>"
-			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & "<rect x='76' y='28' width='" & _w & "' height='28' rx='14' fill='" & _bg & "'/>"
 			        & _arrow
-			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
-			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
-			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>SKU Aktif Belum Terjual</text>"
+			        & "<text x='" & _tx & "' y='46.8' font-family='Segoe UI' font-size='13' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='30' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='136' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>SKU Aktif Belum Terjual</text>"
 			        & "</svg>"
 		displayFolder: Halaman Produk
 		lineageTag: 8f256caf-2022-463d-9437-b1198c04d41e
@@ -1020,19 +1024,19 @@ table Ukuran
 			VAR _up = NOT ISBLANK ( _p ) && _p >= 0
 			VAR _bg = IF ( ISBLANK ( _p ), "%23EEF1F3", IF ( _up, "%23DDF3E6", "%23FDE2E2" ) )
 			VAR _fg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
-			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
+			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37.5) scale(1.15)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
 			VAR _txt = IF ( ISBLANK ( _p ), "- vs bln lalu", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25 vs bln lalu" )
-			VAR _tx = IF ( ISBLANK ( _p ), 88, 101 )
-			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			VAR _tx = IF ( ISBLANK ( _p ), 88, 102 )
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 7.4 + 14
 			RETURN
 			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
 			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
 			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='6' width='18' height='13' rx='3'/><path d='M16 12.5h2'/><path d='M6 6V5a2 2 0 0 1 2-2h8'/></g>"
-			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & "<rect x='76' y='28' width='" & _w & "' height='28' rx='14' fill='" & _bg & "'/>"
 			        & _arrow
-			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
-			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
-			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Omset KAE</text>"
+			        & "<text x='" & _tx & "' y='46.8' font-family='Segoe UI' font-size='13' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='30' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='136' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>Omset KAE</text>"
 			        & "</svg>"
 		displayFolder: Halaman KAE
 		lineageTag: a938efd3-f275-47a7-8fdd-9edd7c150a97
@@ -1047,16 +1051,16 @@ table Ukuran
 			VAR _fg = "%23B8650A"
 			VAR _arrow = ""
 			VAR _tx = 88
-			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 7.4 + 14
 			RETURN
 			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
 			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23FDEFDF'/>"
 			        & "<g transform='translate(30 30)' fill='none' stroke='%23B8650A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1'/></g>"
-			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & "<rect x='76' y='28' width='" & _w & "' height='28' rx='14' fill='" & _bg & "'/>"
 			        & _arrow
-			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
-			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
-			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Target Run Rate KAE</text>"
+			        & "<text x='" & _tx & "' y='46.8' font-family='Segoe UI' font-size='13' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='30' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='136' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>Target Run Rate KAE</text>"
 			        & "</svg>"
 		displayFolder: Halaman KAE
 		lineageTag: 222ea937-bf42-4922-b322-68279772db7a
@@ -1071,16 +1075,16 @@ table Ukuran
 			VAR _fg = "%230B4F7A"
 			VAR _arrow = ""
 			VAR _tx = 88
-			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 7.4 + 14
 			RETURN
 			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
 			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
 			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V10'/><path d='M10 20V4'/><path d='M16 20v-7'/><path d='M22 20H2'/></g>"
-			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & "<rect x='76' y='28' width='" & _w & "' height='28' rx='14' fill='" & _bg & "'/>"
 			        & _arrow
-			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
-			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
-			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Pencapaian Target</text>"
+			        & "<text x='" & _tx & "' y='46.8' font-family='Segoe UI' font-size='13' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='30' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='136' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>Pencapaian Target</text>"
 			        & "</svg>"
 		displayFolder: Halaman KAE
 		lineageTag: 628c2013-55c3-499b-8c02-517fb942fa13
@@ -1095,16 +1099,16 @@ table Ukuran
 			VAR _fg = "%230B4F7A"
 			VAR _arrow = ""
 			VAR _tx = 88
-			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 7.4 + 14
 			RETURN
 			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
 			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
 			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='3.5'/><path d='M2.5 20a6.5 6.5 0 0 1 13 0'/><path d='M16 4.5a3.5 3.5 0 0 1 0 7'/><path d='M18 14.5a6.5 6.5 0 0 1 3.5 5.5'/></g>"
-			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & "<rect x='76' y='28' width='" & _w & "' height='28' rx='14' fill='" & _bg & "'/>"
 			        & _arrow
-			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
-			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
-			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Mitra Aktif</text>"
+			        & "<text x='" & _tx & "' y='46.8' font-family='Segoe UI' font-size='13' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='30' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='136' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>Mitra Aktif</text>"
 			        & "</svg>"
 		displayFolder: Halaman KAE
 		lineageTag: 37eccc11-6d3f-4b40-b2a7-de874579db8b
@@ -1119,19 +1123,203 @@ table Ukuran
 			VAR _fg = "%23B8650A"
 			VAR _arrow = ""
 			VAR _tx = 88
-			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 7.4 + 14
 			RETURN
 			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
 			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23FDEFDF'/>"
 			        & "<g transform='translate(30 30)' fill='none' stroke='%23B8650A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 11a8 8 0 0 0-14.5-4.5L3 9'/><path d='M3 4v5h5'/><path d='M4 13a8 8 0 0 0 14.5 4.5L21 15'/><path d='M21 20v-5h-5'/></g>"
-			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & "<rect x='76' y='28' width='" & _w & "' height='28' rx='14' fill='" & _bg & "'/>"
 			        & _arrow
-			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
-			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
-			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Reaktivasi</text>"
+			        & "<text x='" & _tx & "' y='46.8' font-family='Segoe UI' font-size='13' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='30' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='136' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>Reaktivasi</text>"
 			        & "</svg>"
 		displayFolder: Halaman KAE
 		lineageTag: c7aebd78-a114-4e98-a4b2-15bc9a00bc05
+		dataCategory: ImageUrl
+
+	measure 'Judul Tooltip Kab Kota' =
+			-- Judul tooltip peta provinsi: nama provinsi yang sedang disorot kursor.
+			VAR _p = SELECTEDVALUE ( Mitra[Kunci Provinsi] )
+			RETURN IF ( ISBLANK ( _p ), "Omset per Kab/Kota", "Kab/Kota di " & _p & "  ·  Rp " & FORMAT ( [Total Omset], "#,0" ) )
+		displayFolder: Halaman Ringkasan
+		lineageTag: 9d10a5ed-8adc-46c4-9e76-098837bdc3b5
+
+	measure 'Subjudul Tooltip Kab Kota' =
+			-- Baris kedua tooltip: 3 kab/kota omset terbesar (warna sama dengan peta).
+			VAR _t = ADDCOLUMNS ( FILTER ( VALUES ( Mitra[Kunci Kota] ), NOT ISBLANK ( Mitra[Kunci Kota] ) ), "@o", [Total Omset] )
+			VAR _top = TOPN ( 3, FILTER ( _t, [@o] > 0 ), [@o], DESC )
+			VAR _rk = ADDCOLUMNS ( _top, "@r", RANKX ( _top, [@o], , DESC, DENSE ) )
+			VAR _txt = CONCATENATEX ( _rk, [@r] & ". " & SUBSTITUTE ( LEFT ( Mitra[Kunci Kota], SEARCH ( "|", Mitra[Kunci Kota], 1, LEN ( Mitra[Kunci Kota] ) + 1 ) - 1 ), "Kabupaten ", "Kab. " ), "  ·  ", [@o], DESC )
+			RETURN IF ( ISBLANK ( _txt ), "Belum ada omset", "📍 " & _txt )
+		displayFolder: Halaman Ringkasan
+		lineageTag: b395416c-478f-4399-8df1-63bf4d35e613
+
+	measure 'Peringkat Omset Provinsi' =
+			-- Peringkat omset provinsi di antara provinsi yang tampil (ikut slicer Bulan/KAE/Segmen).
+			VAR _o = [Total Omset]
+			RETURN
+			    IF (
+			        ISBLANK ( _o ) || _o <= 0 || ISBLANK ( SELECTEDVALUE ( Mitra[Kunci Provinsi] ) ),
+			        BLANK (),
+			        RANKX (
+			            FILTER ( ALLSELECTED ( Mitra[Kunci Provinsi] ), NOT ISBLANK ( Mitra[Kunci Provinsi] ) && [Total Omset] > 0 ),
+			            [Total Omset], _o, DESC, DENSE
+			        )
+			    )
+		formatString: 0
+		displayFolder: Halaman Ringkasan
+		lineageTag: c8f5252e-f487-4bf3-a5b6-acbf5ec4676c
+
+	measure 'Warna Peta Provinsi' =
+			-- #1 oranye, #2 kuning emas, #3 biru tua; sisanya biru muda bertingkat sesuai peringkat.
+			VAR _r = [Peringkat Omset Provinsi]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _r ), "#EEF1F3",
+			        _r = 1, "#EE9022",
+			        _r = 2, "#F5C242",
+			        _r = 3, "#0B4F7A",
+			        _r <= 6, "#00A6EC",
+			        _r <= 12, "#6CCAF2",
+			        "#C4E8F8"
+			    )
+		displayFolder: Halaman Ringkasan
+		lineageTag: e2e36553-2cf3-4e67-b13c-b1141fe5167a
+
+	measure 'SVG Top 3 Provinsi' =
+			-- Panel kolom kiri (420x244): 3 provinsi omset terbesar, ikon pin warna sama dengan peta.
+			VAR _all = CALCULATE ( [Total Omset], ALLSELECTED ( Mitra[Kunci Provinsi] ) )
+			VAR _t = ADDCOLUMNS ( FILTER ( ALLSELECTED ( Mitra[Kunci Provinsi] ), NOT ISBLANK ( Mitra[Kunci Provinsi] ) ), "@o", [Total Omset] )
+			VAR _top = TOPN ( 3, FILTER ( _t, [@o] > 0 ), [@o], DESC )
+			VAR _rk = ADDCOLUMNS ( _top, "@r", RANKX ( _top, [@o], , DESC, DENSE ) )
+			VAR _rows =
+			    CONCATENATEX (
+			        _rk,
+			        VAR _c = SWITCH ( [@r], 1, "%23EE9022", 2, "%23F5C242", "%230B4F7A" )
+			        VAR _bg = SWITCH ( [@r], 1, "%23FDF0E2", 2, "%23FEF7E1", "%23E3EEF5" )
+			        VAR _y = 66 + ( [@r] - 1 ) * 58
+			        RETURN
+			            "<rect x='16' y='" & _y & "' width='388' height='52' rx='12' fill='" & _bg & "'/>"
+			                & "<g transform='translate(28 " & ( _y + 11 ) & ") scale(1.25)'><path d='M12 22s7-6.1 7-12a7 7 0 0 0-14 0c0 5.9 7 12 7 12z' fill='" & _c & "'/><circle cx='12' cy='10' r='2.8' fill='%23FFFFFF'/></g>"
+			                & "<text x='66' y='" & ( _y + 22 ) & "' font-family='Segoe UI' font-size='15' font-weight='700' fill='%231A1A1A'>" & [@r] & ". " & Mitra[Kunci Provinsi] & "</text>"
+			                & "<text x='66' y='" & ( _y + 42 ) & "' font-family='Segoe UI' font-size='13' fill='%235F6B73'>Rp " & FORMAT ( [@o], "#,0" ) & "</text>"
+			                & "<text x='390' y='" & ( _y + 33 ) & "' text-anchor='end' font-family='Segoe UI' font-size='16' font-weight='700' fill='" & _c & "'>" & FORMAT ( DIVIDE ( [@o], _all ) * 100, "0.0" ) & "%25</text>",
+			        "",
+			        [@o], DESC
+			    )
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='244' viewBox='0 0 420 244'>"
+			        & "<text x='18' y='30' font-family='Segoe UI' font-size='17' font-weight='700' fill='%231A1A1A'>Top 3 Provinsi</text>"
+			        & "<text x='18' y='50' font-family='Segoe UI' font-size='12.5' fill='%238A8F8C'>warna pin = warna di peta %C2%B7 %25 dari total omset</text>"
+			        & IF ( ISBLANK ( _rows ), "<text x='18' y='92' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>Belum ada omset</text>", _rows )
+			        & "</svg>"
+		displayFolder: Halaman Ringkasan
+		lineageTag: b9075c87-540e-44ad-8e6c-2e7eac86fc33
+		dataCategory: ImageUrl
+
+	measure 'Warna Peta Kab Kota' =
+			-- Peta kab/kota: #1 oranye, #2 kuning emas, #3 biru tua; sisanya biru bertingkat (porsi dari yang terbesar).
+			VAR _o = [Total Omset]
+			VAR _r = [Peringkat Omset Kab Kota]
+			VAR _max = MAXX ( FILTER ( ALLSELECTED ( Mitra[Kunci Kota] ), NOT ISBLANK ( Mitra[Kunci Kota] ) ), [Total Omset] )
+			VAR _s = DIVIDE ( _o, _max )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _r ), "#EEF1F3",
+			        _r = 1, "#EE9022",
+			        _r = 2, "#F5C242",
+			        _r = 3, "#0B4F7A",
+			        _s >= 0.3, "#00A6EC",
+			        _s >= 0.1, "#6CCAF2",
+			        "#C4E8F8"
+			    )
+		displayFolder: Halaman Ringkasan
+		lineageTag: c16b30ed-9e10-47fd-ba78-5fd1db7cfa0d
+
+	measure 'Peringkat Omset Kab Kota' =
+			-- Peringkat omset kab/kota di antara kab/kota yang tampil (dalam provinsi yang sedang dilihat).
+			VAR _o = [Total Omset]
+			RETURN
+			    IF (
+			        ISBLANK ( _o ) || _o <= 0 || ISBLANK ( SELECTEDVALUE ( Mitra[Kunci Kota] ) ),
+			        BLANK (),
+			        RANKX (
+			            FILTER ( ALLSELECTED ( Mitra[Kunci Kota] ), NOT ISBLANK ( Mitra[Kunci Kota] ) && [Total Omset] > 0 ),
+			            [Total Omset], _o, DESC, DENSE
+			        )
+			    )
+		formatString: 0
+		displayFolder: Halaman Detail Provinsi
+		lineageTag: d27bfdc8-8354-4554-acde-ad14f4fe5046
+
+	measure 'Kontribusi Kab Kota %' =
+			-- Porsi omset kab/kota terhadap total provinsi yang sedang dilihat.
+			DIVIDE ( [Total Omset], CALCULATE ( [Total Omset], REMOVEFILTERS ( Mitra[Kunci Kota], Mitra[Nama Kab/Kota], Mitra[kota] ) ) )
+		formatString: 0.0%
+		displayFolder: Halaman Detail Provinsi
+		lineageTag: 9dd31475-01c8-42ff-b07a-2ac59826bbf8
+
+	measure 'SVG Top 3 Kab Kota' =
+			-- Panel halaman detail (400x300): 3 kab/kota omset terbesar, pin warna sama dengan peta.
+			VAR _all = CALCULATE ( [Total Omset], ALLSELECTED ( Mitra[Kunci Kota] ) )
+			VAR _t = ADDCOLUMNS ( FILTER ( ALLSELECTED ( Mitra[Kunci Kota] ), NOT ISBLANK ( Mitra[Kunci Kota] ) ), "@o", [Total Omset] )
+			VAR _top = TOPN ( 3, FILTER ( _t, [@o] > 0 ), [@o], DESC )
+			VAR _rk = ADDCOLUMNS ( _top, "@r", RANKX ( _top, [@o], , DESC, DENSE ) )
+			VAR _rows =
+			    CONCATENATEX (
+			        _rk,
+			        VAR _c = SWITCH ( [@r], 1, "%23EE9022", 2, "%23F5C242", "%230B4F7A" )
+			        VAR _bg = SWITCH ( [@r], 1, "%23FDF0E2", 2, "%23FEF7E1", "%23E3EEF5" )
+			        VAR _y = 70 + ( [@r] - 1 ) * 74
+			        RETURN
+			            "<rect x='16' y='" & _y & "' width='368' height='64' rx='12' fill='" & _bg & "'/>"
+			                & "<g transform='translate(28 " & ( _y + 14 ) & ") scale(1.4)'><path d='M12 22s7-6.1 7-12a7 7 0 0 0-14 0c0 5.9 7 12 7 12z' fill='" & _c & "'/><circle cx='12' cy='10' r='2.8' fill='%23FFFFFF'/></g>"
+			                & "<text x='70' y='" & ( _y + 27 ) & "' font-family='Segoe UI' font-size='16' font-weight='700' fill='%231A1A1A'>" & [@r] & ". " & SUBSTITUTE ( LEFT ( Mitra[Kunci Kota], SEARCH ( "|", Mitra[Kunci Kota], 1, LEN ( Mitra[Kunci Kota] ) + 1 ) - 1 ), "Kabupaten ", "Kab. " ) & "</text>"
+			                & "<text x='70' y='" & ( _y + 50 ) & "' font-family='Segoe UI' font-size='14' fill='%235F6B73'>Rp " & FORMAT ( [@o], "#,0" ) & "</text>"
+			                & "<text x='370' y='" & ( _y + 50 ) & "' text-anchor='end' font-family='Segoe UI' font-size='16' font-weight='700' fill='" & _c & "'>" & FORMAT ( DIVIDE ( [@o], _all ) * 100, "0.0" ) & "%25</text>",
+			        "",
+			        [@o], DESC
+			    )
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'>"
+			        & "<text x='18' y='32' font-family='Segoe UI' font-size='18' font-weight='700' fill='%231A1A1A'>Top 3 Kab/Kota</text>"
+			        & "<text x='18' y='53' font-family='Segoe UI' font-size='13' fill='%238A8F8C'>warna pin = warna di peta %C2%B7 %25 dari omset provinsi</text>"
+			        & IF ( ISBLANK ( _rows ), "<text x='18' y='100' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>Belum ada omset</text>", _rows )
+			        & "</svg>"
+		displayFolder: Halaman Detail Provinsi
+		lineageTag: 442143e6-8fbe-43b0-906c-eb70d3651da9
+		dataCategory: ImageUrl
+
+	measure 'SVG Tooltip Kota' =
+			-- Tooltip saat kursor di kab/kota (halaman detail): nama, omset, porsi, mitra belanja.
+			VAR _k = SELECTEDVALUE ( Mitra[Kunci Kota] )
+			VAR _nama = IF ( ISBLANK ( _k ), "Kab/Kota", SUBSTITUTE ( LEFT ( _k, SEARCH ( "|", _k, 1, LEN ( _k ) + 1 ) - 1 ), "Kabupaten ", "Kab. " ) )
+			VAR _o = [Total Omset]
+			VAR _list =
+			    CALCULATETABLE (
+			        FILTER ( VALUES ( Mitra[Kunci Kota] ), NOT ISBLANK ( Mitra[Kunci Kota] ) && [Total Omset] > 0 ),
+			        REMOVEFILTERS ( Mitra[Kunci Kota], Mitra[Nama Kab/Kota], Mitra[kota] )
+			    )
+			VAR _r = IF ( _o > 0, RANKX ( _list, [Total Omset], _o, DESC, DENSE ) )
+			VAR _c = SWITCH ( _r, 1, "%23EE9022", 2, "%23F5C242", 3, "%230B4F7A", "%2300A6EC" )
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='340' height='150' viewBox='0 0 340 150'>"
+			        & "<rect width='340' height='150' fill='%23FFFFFF'/>"
+			        & "<rect x='0' y='0' width='6' height='150' fill='" & _c & "'/>"
+			        & "<g transform='translate(20 18) scale(1.1)'><path d='M12 22s7-6.1 7-12a7 7 0 0 0-14 0c0 5.9 7 12 7 12z' fill='" & _c & "'/><circle cx='12' cy='10' r='2.8' fill='%23FFFFFF'/></g>"
+			        & "<text x='54' y='38' font-family='Segoe UI' font-size='17' font-weight='700' fill='%231A1A1A'>" & _nama & "</text>"
+			        & "<text x='20' y='78' font-family='Segoe UI' font-size='13' fill='%238A8F8C'>Omset</text>"
+			        & "<text x='320' y='78' text-anchor='end' font-family='Segoe UI' font-size='16' font-weight='700' fill='%231A1A1A'>Rp " & IF ( ISBLANK ( _o ), "0", FORMAT ( _o, "#,0" ) ) & "</text>"
+			        & "<text x='20' y='104' font-family='Segoe UI' font-size='13' fill='%238A8F8C'>Porsi dari provinsi</text>"
+			        & "<text x='320' y='104' text-anchor='end' font-family='Segoe UI' font-size='15' font-weight='600' fill='%231A1A1A'>" & IF ( ISBLANK ( _o ), "-", FORMAT ( [Kontribusi Kab Kota %] * 100, "0.0" ) & "%25" ) & IF ( ISBLANK ( _r ), "", "  (peringkat " & _r & ")" ) & "</text>"
+			        & "<text x='20' y='130' font-family='Segoe UI' font-size='13' fill='%238A8F8C'>Mitra belanja</text>"
+			        & "<text x='320' y='130' text-anchor='end' font-family='Segoe UI' font-size='15' font-weight='600' fill='%231A1A1A'>" & FORMAT ( [Mitra Belanja] + 0, "#,0" ) & "</text>"
+			        & "</svg>"
+		displayFolder: Halaman Detail Provinsi
+		lineageTag: 723589e3-923d-408b-9cd5-6c198c5baa67
 		dataCategory: ImageUrl
 
 	column Dummy

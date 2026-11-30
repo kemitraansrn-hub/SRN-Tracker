@@ -6,7 +6,7 @@
     "y": 340,
     "z": 50,
     "height": 370,
-    "width": 600,
+    "width": 1210,
     "tabOrder": 50
   },
   "visual": {
@@ -32,7 +32,7 @@
             }
           ]
         },
-        "Gradient": {
+        "Tooltips": {
           "projections": [
             {
               "field": {
@@ -48,11 +48,7 @@
               "queryRef": "Ukuran.Total Omset",
               "nativeQueryRef": "Total Omset",
               "displayName": "Omset"
-            }
-          ]
-        },
-        "Tooltips": {
-          "projections": [
+            },
             {
               "field": {
                 "Measure": {
@@ -82,25 +78,6 @@
               "queryRef": "Ukuran.Jumlah Order",
               "nativeQueryRef": "Jumlah Order",
               "displayName": "Jumlah Order"
-            }
-          ]
-        },
-        "Value": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Ukuran"
-                    }
-                  },
-                  "Property": "Total Omset"
-                }
-              },
-              "queryRef": "Ukuran.Total Omset",
-              "nativeQueryRef": "Total Omset",
-              "displayName": "Omset"
             }
           ]
         }
@@ -156,34 +133,41 @@
       "dataPoint": [
         {
           "properties": {
-            "fillRule": {
-              "linearGradient2": {
-                "min": {
-                  "color": {
-                    "expr": {
-                      "Literal": {
-                        "Value": "'minColor'"
-                      }
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Ukuran"
+                        }
+                      },
+                      "Property": "Warna Peta Provinsi"
                     }
                   }
-                },
-                "max": {
-                  "color": {
-                    "expr": {
-                      "Literal": {
-                        "Value": "'maxColor'"
-                      }
-                    }
-                  }
-                },
-                "nullColoringStrategy": {
-                  "strategy": {
-                    "expr": {
-                      "Literal": {
-                        "Value": "'asZero'"
-                      }
-                    }
-                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "zoom": [
+        {
+          "properties": {
+            "autoZoom": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
@@ -286,7 +270,32 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'arahkan kursor = intip kab/kota · klik provinsi lalu tombol 🔍 = buka detail'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#8A8F8C'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10.5D"
                 }
               }
             }
@@ -306,7 +315,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Omset per Provinsi · klik provinsi'"
+                  "Value": "'Omset per Provinsi'"
                 }
               }
             },
@@ -324,7 +333,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "13D"
+                  "Value": "14D"
                 }
               }
             },
@@ -332,6 +341,33 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Canvas'"
+                }
+              }
+            },
+            "section": {
+              "expr": {
+                "Literal": {
+                  "Value": "'d9f4b6a1c3e5072f8b4e'"
                 }
               }
             }

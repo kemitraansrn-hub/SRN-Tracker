@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "f3b8d5a2c6e1094b7d3f",
+  "displayName": "Tooltip Kota",
+  "displayOption": "FitToPage",
+  "height": 150,
+  "width": 340,
+  "pageBinding": {
+    "name": "e8d4a0c6f2b51379d1f7",
+    "type": "Tooltip",
+    "parameters": []
+  },
+  "type": "Tooltip",
+  "visibility": "HiddenInViewMode",
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#FFFFFF'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -3,9 +3,9 @@
   "name": "judul",
   "position": {
     "x": 250,
-    "y": 20,
+    "y": 16,
     "z": 20,
-    "height": 72,
+    "height": 86,
     "width": 760,
     "tabOrder": 20
   },
@@ -21,7 +21,7 @@
                   {
                     "value": "Ringkasan Penjualan",
                     "textStyle": {
-                      "fontSize": "22pt",
+                      "fontSize": "24pt",
                       "color": "#00A6EC",
                       "fontWeight": "bold"
                     }
@@ -33,7 +33,7 @@
                   {
                     "value": "Omset = total transaksi per tanggal order · bandingan bulan lalu s.d. tanggal yang sama",
                     "textStyle": {
-                      "fontSize": "10pt",
+                      "fontSize": "11pt",
                       "color": "#8A8F8C"
                     }
                   }
@@ -165,28 +165,28 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "14D"
+                  "Value": "4D"
                 }
               }
             },
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "18D"
+                  "Value": "2D"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "14D"
+                  "Value": "4D"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "0D"
                 }
               }
             }

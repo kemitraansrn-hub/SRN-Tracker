@@ -3,9 +3,9 @@
   "name": "infoKae",
   "position": {
     "x": 26,
-    "y": 770,
+    "y": 646,
     "z": 14,
-    "height": 276,
+    "height": 400,
     "width": 190,
     "tabOrder": 14
   },
@@ -21,7 +21,7 @@
                   {
                     "value": "Cara hitung",
                     "textStyle": {
-                      "fontSize": "12pt",
+                      "fontSize": "13pt",
                       "color": "#FFFFFF",
                       "fontWeight": "bold"
                     }
@@ -33,7 +33,7 @@
                   {
                     "value": "sama dengan Sales Overview",
                     "textStyle": {
-                      "fontSize": "9pt",
+                      "fontSize": "10.5pt",
                       "color": "#9FDCF7"
                     }
                   }
@@ -55,7 +55,7 @@
                   {
                     "value": "Omset KAE = omset order dengan KAE di order (tanpa parsial).",
                     "textStyle": {
-                      "fontSize": "9pt",
+                      "fontSize": "10.5pt",
                       "color": "#FFFFFF"
                     }
                   }
@@ -77,7 +77,7 @@
                   {
                     "value": "Target = target run-rate per KAE (menu Target Run Rate).",
                     "textStyle": {
-                      "fontSize": "9pt",
+                      "fontSize": "10.5pt",
                       "color": "#FFFFFF"
                     }
                   }
@@ -99,7 +99,7 @@
                   {
                     "value": "Mitra aktif = mitra yang order bulan itu vs target mitra aktif KAE.",
                     "textStyle": {
-                      "fontSize": "9pt",
+                      "fontSize": "10.5pt",
                       "color": "#FFFFFF"
                     }
                   }
@@ -121,7 +121,7 @@
                   {
                     "value": "% vs bln lalu: bulan lalu s.d. tanggal yang sama dengan hari ini.",
                     "textStyle": {
-                      "fontSize": "8pt",
+                      "fontSize": "10pt",
                       "color": "#9FDCF7"
                     }
                   }

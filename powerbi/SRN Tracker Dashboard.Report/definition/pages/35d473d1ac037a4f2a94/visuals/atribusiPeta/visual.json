@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "atribusiPeta",
   "position": {
-    "x": 1310,
-    "y": 684,
+    "x": 1500,
+    "y": 682,
     "z": 52,
-    "height": 22,
-    "width": 580,
+    "height": 26,
+    "width": 392,
     "tabOrder": 52
   },
   "visual": {
@@ -21,11 +21,12 @@
                   {
                     "value": "Batas wilayah © OpenStreetMap contributors (ODbL) via geoBoundaries",
                     "textStyle": {
-                      "fontSize": "7pt",
+                      "fontSize": "8pt",
                       "color": "#8A8F8C"
                     }
                   }
-                ]
+                ],
+                "horizontalTextAlignment": "right"
               }
             ]
           }
@@ -153,28 +154,28 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "14D"
+                  "Value": "2D"
                 }
               }
             },
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "18D"
+                  "Value": "4D"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "14D"
+                  "Value": "4D"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "0D"
                 }
               }
             }

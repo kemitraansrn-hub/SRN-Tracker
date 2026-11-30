@@ -3,9 +3,9 @@
   "name": "matrixSegmen",
   "position": {
     "x": 250,
-    "y": 510,
+    "y": 774,
     "z": 70,
-    "height": 550,
+    "height": 286,
     "width": 420,
     "tabOrder": 70
   },
@@ -182,7 +182,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "10D"
                 }
               }
             },
@@ -202,7 +202,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "10D"
                 }
               }
             },
@@ -222,7 +222,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "10D"
                 }
               }
             }
@@ -248,7 +248,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "124D"
+                  "Value": "122D"
                 }
               }
             }
@@ -262,7 +262,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "92D"
+                  "Value": "102D"
                 }
               }
             }
@@ -276,7 +276,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "62D"
+                  "Value": "60D"
                 }
               }
             }
@@ -290,7 +290,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "112D"
+                  "Value": "94D"
                 }
               }
             }
@@ -434,7 +434,32 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'klik + untuk lihat mitra'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#8A8F8C'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10.5D"
                 }
               }
             }
@@ -454,7 +479,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Pencapaian per Segmen (klik + untuk mitra)'"
+                  "Value": "'Pencapaian per Segmen'"
                 }
               }
             },
@@ -472,7 +497,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "13D"
+                  "Value": "14D"
                 }
               }
             },

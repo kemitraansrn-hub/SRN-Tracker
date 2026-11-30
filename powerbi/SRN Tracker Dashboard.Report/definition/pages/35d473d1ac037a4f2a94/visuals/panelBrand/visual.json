@@ -21,7 +21,7 @@
                   {
                     "value": "Porsi Omset per Brand",
                     "textStyle": {
-                      "fontSize": "13pt",
+                      "fontSize": "14pt",
                       "color": "#1A1A1A",
                       "fontWeight": "bold"
                     }
@@ -33,7 +33,7 @@
                   {
                     "value": "drill ⤓ dari brand ke produk",
                     "textStyle": {
-                      "fontSize": "9pt",
+                      "fontSize": "10.5pt",
                       "color": "#8A8F8C"
                     }
                   }

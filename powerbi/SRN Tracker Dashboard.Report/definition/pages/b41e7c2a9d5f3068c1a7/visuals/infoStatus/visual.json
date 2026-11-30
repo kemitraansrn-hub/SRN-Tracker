@@ -3,9 +3,9 @@
   "name": "infoStatus",
   "position": {
     "x": 26,
-    "y": 760,
+    "y": 646,
     "z": 14,
-    "height": 286,
+    "height": 400,
     "width": 190,
     "tabOrder": 14
   },
@@ -21,7 +21,7 @@
                   {
                     "value": "Status belanja",
                     "textStyle": {
-                      "fontSize": "12pt",
+                      "fontSize": "13pt",
                       "color": "#FFFFFF",
                       "fontWeight": "bold"
                     }
@@ -33,7 +33,7 @@
                   {
                     "value": "sama dengan Weekly Plan website",
                     "textStyle": {
-                      "fontSize": "9pt",
+                      "fontSize": "10.5pt",
                       "color": "#9FDCF7"
                     }
                   }
@@ -55,7 +55,7 @@
                   {
                     "value": "Belum Belanja: omset 0",
                     "textStyle": {
-                      "fontSize": "9pt",
+                      "fontSize": "10.5pt",
                       "color": "#FFFFFF"
                     }
                   }
@@ -66,7 +66,7 @@
                   {
                     "value": "Kurang Belanja: < 80%",
                     "textStyle": {
-                      "fontSize": "9pt",
+                      "fontSize": "10.5pt",
                       "color": "#FFFFFF"
                     }
                   }
@@ -77,7 +77,7 @@
                   {
                     "value": "Mendekati: 80–99%",
                     "textStyle": {
-                      "fontSize": "9pt",
+                      "fontSize": "10.5pt",
                       "color": "#FFFFFF"
                     }
                   }
@@ -88,7 +88,7 @@
                   {
                     "value": "Tercapai: 100–120%",
                     "textStyle": {
-                      "fontSize": "9pt",
+                      "fontSize": "10.5pt",
                       "color": "#FFFFFF"
                     }
                   }
@@ -99,7 +99,7 @@
                   {
                     "value": "Over RO: > 120%",
                     "textStyle": {
-                      "fontSize": "9pt",
+                      "fontSize": "10.5pt",
                       "color": "#FFFFFF"
                     }
                   }
@@ -121,7 +121,7 @@
                   {
                     "value": "Dasar hitung = daftar Weekly Plan: mitra aktif yang punya target atau order bulan itu. Belanja tanpa target = Tercapai.",
                     "textStyle": {
-                      "fontSize": "8pt",
+                      "fontSize": "10pt",
                       "color": "#9FDCF7"
                     }
                   }
