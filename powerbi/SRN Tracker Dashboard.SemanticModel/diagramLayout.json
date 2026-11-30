@@ -139,6 +139,45 @@
             "width": 234
           },
           "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2072.5656361030906,
+            "y": 484.92669242657064
+          },
+          "nodeIndex": "Reaktivasi KAE",
+          "nodeLineageTag": "5067009b-1e36-488b-8547-89549c971bc9",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2356.5656361030906,
+            "y": 508.92669242657064
+          },
+          "nodeIndex": "Status Belanja",
+          "nodeLineageTag": "dcb25bac-399f-4ddd-b177-f4b8ab70a753",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2640.5656361030906,
+            "y": 508.92669242657064
+          },
+          "nodeIndex": "Wilayah",
+          "nodeLineageTag": "705611a0-b25d-4ac8-a917-0c74ccc41ba7",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "All tables",

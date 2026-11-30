@@ -2,8 +2,8 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "btnDetail",
   "position": {
-    "x": 706,
-    "y": 654,
+    "x": 690,
+    "y": 666,
     "z": 56,
     "height": 44,
     "width": 240,
@@ -368,6 +368,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Klik satu provinsi di peta dulu'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "keepLayerOrder": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

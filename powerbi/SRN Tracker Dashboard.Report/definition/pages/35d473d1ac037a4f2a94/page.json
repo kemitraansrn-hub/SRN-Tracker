@@ -58,11 +58,6 @@
   "visualInteractions": [
     {
       "source": "petaProvinsi",
-      "target": "petaKabKota",
-      "type": "DataFilter"
-    },
-    {
-      "source": "petaProvinsi",
       "target": "legendTop3",
       "type": "NoFilter"
     }

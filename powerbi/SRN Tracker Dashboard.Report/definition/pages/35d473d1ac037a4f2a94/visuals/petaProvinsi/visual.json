@@ -5,7 +5,7 @@
     "x": 690,
     "y": 340,
     "z": 50,
-    "height": 370,
+    "height": 310,
     "width": 1210,
     "tabOrder": 50
   },
@@ -368,6 +368,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'d9f4b6a1c3e5072f8b4e'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "keepLayerOrder": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
