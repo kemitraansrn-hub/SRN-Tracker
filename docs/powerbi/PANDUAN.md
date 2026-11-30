@@ -5,8 +5,10 @@ kotak berasal, cara menyalakan di production, dan cara refresh otomatis di
 Power BI Service. Detail endpoint API ada di [API.md](API.md).
 
 - Project Power BI: `C:\laragon\www\srn\powerbi\SRN Tracker Dashboard.pbip`
-- Halaman yang sudah jadi: **Ringkasan** (halaman 1)
-- Status per 30 Nov 2026: sudah di-commit (`4d97972`, `2aac6cb`), **belum naik ke production**
+- Halaman yang sudah jadi: **Ringkasan**, **Mitra**, **Produk**, **KAE**
+- Status per 30 Nov 2026: API sudah **live di production** (tag terakhir
+  `deploy-live-2026-11-30e`), Power BI Desktop sudah diarahkan ke production
+  dan angkanya sudah dicocokkan dengan website.
 
 ---
 
@@ -36,10 +38,12 @@ measure meniru rumus di `DashboardController` website.
 | Omset Bulanan Info | `omset-bulanan-info` | omset order + omset parsial per bulan | Tidak |
 | Mitra | `mitra` | daftar mitra (nama, kota, provinsi, KAE) | Tidak |
 | Produk | `produk` | master produk | Tidak |
-| KAE | `kae` | daftar KAE + "Tanpa KAE" | Tidak |
+| KAE | `kae` | daftar KAE + "Tanpa KAE" + target mitra aktif | Tidak |
+| Reaktivasi KAE | `reaktivasi-kae` | 1 baris = bulan × KAE (jumlah reaktivasi, new mitra) | Tidak |
 | Kalender | (dibuat di Power BI) | tanggal, bulan, label bulan | — |
 | Segmen | (dibuat di Power BI) | PARETO, RTP, REGULER, SPECIAL REGULER, OTHER + urutan | — |
 | Wilayah | (dibuat di Power BI) | kunci pencocokan nama provinsi/kota untuk peta | — |
+| Status Belanja | (dibuat di Power BI) | Belum Belanja, Kurang Belanja, Mendekati, Tercapai, Over RO + urutan & warna | — |
 | Ukuran | (wadah measure) | semua rumus | — |
 
 Periode data: 12 bulan kalender terakhir (termasuk bulan berjalan), dihitung
@@ -114,6 +118,9 @@ Butuh akun kerja/sekolah Microsoft (akun Gmail tidak bisa). Untuk membagikan
 ke orang lain, pengirim dan penerima perlu lisensi Power BI Pro; kalau cuma
 dilihat sendiri di **My workspace**, akun gratis cukup.
 
+0. Pastikan Power BI Desktop sudah login pakai akun kerja: lihat pojok kanan
+   atas Desktop, kalau masih tulisan **Sign in**, klik lalu masuk dengan akun
+   kerja. Lalu klik **Refresh** sekali dan simpan (**File → Save**).
 1. Di Power BI Desktop klik **Home → Publish**, pilih **My workspace**
    (atau workspace tim), tunggu sampai muncul "Success".
 2. Buka https://app.powerbi.com → **My workspace** → cari model semantik
@@ -130,6 +137,12 @@ dilihat sendiri di **My workspace**, akun gratis cukup.
 
 Tidak perlu gateway, karena API bisa diakses publik lewat HTTPS.
 
+Setelah publish, laporan bisa dibuka di https://app.powerbi.com → **My workspace**
+→ laporan **SRN Tracker Dashboard** (bisa juga dari aplikasi Power BI di HP).
+Kalau nanti rumus atau halaman diubah di Desktop, cukup **Publish** lagi ke
+workspace yang sama dan pilih **Replace**; jadwal refresh tetap tersimpan, tapi
+cek ulang **Data source credentials** kalau muncul tanda peringatan.
+
 Kalau refresh gagal:
 
 | Pesan | Artinya | Solusi |
@@ -145,9 +158,24 @@ Kalau refresh gagal:
 - Rumus (measure) ada di `definition/tables/Ukuran.tmdl`. Ubah per measure,
   jangan bikin ulang seluruh model.
 - Setiap rumus baru wajib dicocokkan dengan rumus yang sama di website.
-- Rencana halaman berikutnya: Mitra, Produk, KAE.
+- Measure tiap halaman dikelompokkan per folder (`Halaman Mitra`, `Halaman Produk`,
+  `Halaman KAE`) di tabel Ukuran.
 
-## Halaman Produk
+## 8. Halaman Mitra
+
+Meniru menu **Weekly Plan** di website.
+
+| Visual | Measure | Rumus | Sumber |
+|---|---|---|---|
+| 5 kartu | `SVG Kartu Weekly Plan / Belanja / Belum Belanja / Tercapai / Omset Order` | Weekly Plan = mitra aktif yang punya target **atau** order di bulan itu (= `WeeklyPlanController::rosterMitraIds`) | target-mitra, omset-harian, mitra |
+| Donut / tabel **Status Belanja** | `Status Belanja`, `Warna Status Belanja`, `Jumlah Mitra per Status` | omset ÷ target berlaku mitra, aturannya sama dengan `AchievementStatus::resolveWeeklyPlan` | target-mitra, omset-harian |
+| % vs bulan lalu | `Omset Order MoM %` | omset **order saja** (tanpa parsial), dibanding bulan lalu s.d. tanggal yang sama | omset-harian |
+
+- Mitra yang belanja tapi tidak punya target dihitung **Tercapai** (sama dengan website).
+- Cara cek di website: menu Weekly Plan → filter **Status Pencapaian**.
+- Angka di menu Komit Tracker memang beda, karena dasar dan daftar mitranya lain.
+
+## 9. Halaman Produk
 
 | Visual | Measure | Rumus | Sumber |
 |---|---|---|---|
@@ -158,3 +186,35 @@ Kalau refresh gagal:
 | Tabel **Semua Produk** | qty/omset + bulan lalu + MoM, `Kontribusi Produk %`, `Harga Rata-rata`, `Mitra Pembeli` | kontribusi = omset produk ÷ omset semua produk terpilih | penjualan-produk |
 
 `SKU Aktif Belum Terjual` = produk berstatus aktif di master (ikut slicer Brand) yang qty-nya kosong di periode/filter terpilih.
+
+## 10. Halaman KAE
+
+Meniru kartu **Pencapaian KAE** dan **Kontribusi KAE** di menu Sales Overview
+website (`SalesOverviewController::buildKaeAchievements` dan
+`buildKaeContribSegments`). Halaman ini otomatis menyembunyikan baris
+"Tanpa KAE" (filter halaman `kae_code` bukan `-`).
+
+| Visual | Measure | Rumus | Sumber |
+|---|---|---|---|
+| Kartu **Omset KAE** | `SVG Kartu Omset KAE` → `Total Omset`, `Omset Order MoM %` | omset order (tanpa parsial) milik KAE; KAE diambil dari order | omset-harian |
+| Kartu **Target KAE** | `SVG Kartu Target KAE` → `Target Run Rate KAE`, `Sisa Target KAE` | jumlah target run-rate level KAE saja (target perusahaan tidak ikut); sisa = target − omset (minimal 0) | target-kae |
+| Kartu **Pencapaian** | `SVG Kartu Pencapaian KAE` → `Pencapaian KAE %` | omset ÷ target run-rate KAE | omset-harian, target-kae |
+| Kartu **Mitra Aktif** | `SVG Kartu Mitra Aktif KAE` → `Mitra Belanja`, `Target Mitra Aktif`, `Mitra Aktif KAE %` | mitra yang order bulan itu ÷ target mitra aktif KAE | omset-harian, kae |
+| Kartu **Reaktivasi** | `SVG Kartu Reaktivasi KAE` → `Reaktivasi`, `New Mitra` | dihitung server dengan `SpecialDealPerformanceService::reactivationCandidates` (KAE = KAE di data mitra) | reaktivasi-kae |
+| Tabel **Pencapaian per KAE** | nama KAE, `Total Omset`, `Target Run Rate KAE`, `Pencapaian KAE %`, `SVG Bar Capai KAE`, `Sisa Target KAE`, `Omset Order MoM %`, `Mitra Belanja`, `Target Mitra Aktif`, `Mitra Aktif KAE %`, `Reaktivasi`, `New Mitra` | bar hijau kalau ≥ 100%, oranye kalau belum | semua di atas |
+| Donut **Kontribusi Omset per KAE** | `Total Omset` per KAE (`Kontribusi KAE %`) | omset KAE ÷ omset semua KAE terpilih | omset-harian |
+| Kolom **Tren Omset 6 Bulan** | `Total Omset` per bulan per KAE | 6 bulan terakhir | omset-harian |
+| Garis **% Pencapaian 6 Bulan** | `Pencapaian KAE %` per bulan per KAE | 6 bulan terakhir | omset-harian, target-kae |
+| Filter **Bulan**, **KAE** | `Kalender[Label Bulan]`, `KAE[kae_nama]` | — | — |
+
+Catatan penting soal angka:
+
+- **Omset** pakai KAE yang tercatat di order (`orders.kae_code`), sedangkan
+  **Reaktivasi/New Mitra** pakai KAE di data mitra (`mitra.kae_code`). Ini sama
+  dengan website, jadi kalau mitra pindah KAE, omset lamanya tetap ikut KAE lama.
+- **Target Mitra Aktif** diambil dari data user KAE di website (bukan per bulan),
+  jadi nilainya sama untuk semua bulan.
+- Target run-rate diisi di website per bulan. Kalau target KAE bulan itu belum
+  diisi, kolom Pencapaian dan Sisa kosong.
+- Cara cek di website: menu **Sales Overview** → kartu Pencapaian KAE (bulan sama).
+  Uji 30 Nov 2026: target 3M per KAE, Dita 118,7%, Nindya 86,9% — sama dengan website.
