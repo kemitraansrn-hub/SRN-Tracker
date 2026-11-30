@@ -42,18 +42,25 @@ class PowerBiController extends Controller
         $kae = $this->kaeSql();
         $seg = $this->segmenSql();
 
-        $query = DB::table('orders as o')
+        // Baris per order dulu (kae/segmen sudah jadi kolom biasa), baru
+        // di-GROUP BY di luar: aman untuk ONLY_FULL_GROUP_BY di production.
+        $baris = DB::table('orders as o')
             ->leftJoinSub($this->latestDeals(), 'sd', $this->segmenJoin())
             ->whereBetween('o.tanggal_order', [$start->toDateString(), $end->toDateString()])
-            ->groupByRaw("o.tanggal_order, o.mitra_id, $kae, $seg")
-            ->orderByRaw("o.tanggal_order, o.mitra_id, $kae, $seg")
             ->selectRaw("o.tanggal_order as tanggal, o.mitra_id,
                 $kae as kae_code,
                 $seg as segmen,
+                o.qty, o.total_transaksi, o.diskon");
+
+        $keys = ['x.tanggal', 'x.mitra_id', 'x.kae_code', 'x.segmen'];
+        $query = DB::query()->fromSub($baris, 'x')
+            ->groupBy($keys)
+            ->orderBy('x.tanggal')->orderBy('x.mitra_id')->orderBy('x.kae_code')->orderBy('x.segmen')
+            ->selectRaw('x.tanggal, x.mitra_id, x.kae_code, x.segmen,
                 COUNT(*) as jumlah_order,
-                SUM(o.qty) as qty,
-                SUM(o.total_transaksi) as omset,
-                SUM(o.diskon) as diskon");
+                SUM(x.qty) as qty,
+                SUM(x.total_transaksi) as omset,
+                SUM(x.diskon) as diskon');
 
         return $this->paginated($request, $query, fn ($r) => [
             'tanggal' => $this->date($r->tanggal),
@@ -77,24 +84,29 @@ class PowerBiController extends Controller
         $bulan = "DATE_FORMAT(o.tanggal_order, '%Y-%m-01')";
         $nama = "COALESCE(NULLIF(p.nama, ''), NULLIF(i.nama_produk_raw, ''), '(tanpa nama)')";
         $brand = "COALESCE(NULLIF(p.brand, ''), NULLIF(i.brand, ''), '(tanpa brand)')";
-        $keys = "$bulan, o.mitra_id, $kae, $seg, i.produk_id, $nama, $brand";
-
-        $query = DB::table('order_items as i')
+        // Sama seperti omsetHarian: hitung kolom per item dulu, GROUP BY di luar.
+        $baris = DB::table('order_items as i')
             ->join('orders as o', 'o.id', '=', 'i.order_id')
             ->leftJoin('produk as p', 'p.id', '=', 'i.produk_id')
             ->leftJoinSub($this->latestDeals(), 'sd', $this->segmenJoin())
             ->whereBetween('o.tanggal_order', [$start->toDateString(), $end->toDateString()])
-            ->groupByRaw($keys)
-            ->orderByRaw($keys)
             ->selectRaw("$bulan as bulan, o.mitra_id,
                 $kae as kae_code,
                 $seg as segmen,
                 i.produk_id,
                 $nama as produk_nama,
                 $brand as brand,
-                SUM(i.qty) as qty,
-                SUM(i.subtotal) as omset_item,
-                COUNT(DISTINCT o.id) as jumlah_order");
+                i.qty, i.subtotal, o.id as order_id");
+
+        $keys = ['x.bulan', 'x.mitra_id', 'x.kae_code', 'x.segmen', 'x.produk_id', 'x.produk_nama', 'x.brand'];
+        $query = DB::query()->fromSub($baris, 'x')->groupBy($keys);
+        foreach ($keys as $k) {
+            $query->orderBy($k);
+        }
+        $query->selectRaw('x.bulan, x.mitra_id, x.kae_code, x.segmen, x.produk_id, x.produk_nama, x.brand,
+                SUM(x.qty) as qty,
+                SUM(x.subtotal) as omset_item,
+                COUNT(DISTINCT x.order_id) as jumlah_order');
 
         return $this->paginated($request, $query, fn ($r) => [
             'bulan' => $r->bulan,
