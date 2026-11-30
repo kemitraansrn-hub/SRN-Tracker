@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Mitra.provinsi",
-              "nativeQueryRef": "provinsi"
+              "nativeQueryRef": "provinsi",
+              "active": true
             }
           ]
         }

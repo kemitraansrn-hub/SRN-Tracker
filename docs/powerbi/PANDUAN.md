@@ -30,7 +30,7 @@ measure meniru rumus di `DashboardController` website.
 | Tabel Power BI | Endpoint | Isi | Ambil berhalaman? |
 |---|---|---|---|
 | Omset Harian | `omset-harian` | 1 baris = tanggal × mitra × KAE (omset, order, qty, diskon, segmen) | Ya (5.000/halaman) |
-| Penjualan Produk | `penjualan-produk` | 1 baris = bulan × mitra × produk (qty, omset item, brand) | Ya |
+| Penjualan Produk | `penjualan-produk` | 1 baris = hari × mitra × produk (qty, omset item, brand dari order) | Ya |
 | Target Mitra | `target-mitra` | target komit/target/stretch per mitra per bulan | Tidak |
 | Target KAE | `target-kae` | target run-rate per KAE + baris "perusahaan" | Tidak |
 | Omset Bulanan Info | `omset-bulanan-info` | omset order + omset parsial per bulan | Tidak |
@@ -146,3 +146,15 @@ Kalau refresh gagal:
   jangan bikin ulang seluruh model.
 - Setiap rumus baru wajib dicocokkan dengan rumus yang sama di website.
 - Rencana halaman berikutnya: Mitra, Produk, KAE.
+
+## Halaman Produk
+
+| Visual | Measure | Rumus | Sumber |
+|---|---|---|---|
+| 5 kartu | `SVG Kartu Omset Produk / Qty Produk / SKU Terjual / Mitra Pembeli / SKU Belum Terjual` | omset = jumlah subtotal item (= omset order, tanpa parsial); % vs bulan lalu s.d. tanggal yang sama (`_Batas Hari MTD`, sama dengan DashboardController) | penjualan-produk, produk |
+| Donut **Porsi Brand** | `Omset Produk` per brand | brand dari item order, sama dengan SalesOverviewController::buildBrandSegments() | penjualan-produk |
+| **Top 10 Produk** | `Omset Produk` | filter Top N 10 | penjualan-produk |
+| **Tren 6 Bulan** | `Omset Produk` per brand, filter `_Tren 6 Bulan` = 1 | tidak ikut slicer Bulan | penjualan-produk |
+| Tabel **Semua Produk** | qty/omset + bulan lalu + MoM, `Kontribusi Produk %`, `Harga Rata-rata`, `Mitra Pembeli` | kontribusi = omset produk ÷ omset semua produk terpilih | penjualan-produk |
+
+`SKU Aktif Belum Terjual` = produk berstatus aktif di master (ikut slicer Brand) yang qty-nya kosong di periode/filter terpilih.

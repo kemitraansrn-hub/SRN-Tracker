@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Segmen.segmen",
-              "nativeQueryRef": "segmen"
+              "nativeQueryRef": "segmen",
+              "active": true
             }
           ]
         }

@@ -74,7 +74,7 @@ class PowerBiController extends Controller
         ]);
     }
 
-    /** 1 baris = 1 bulan x 1 mitra x 1 produk. Omset = jumlah subtotal item. */
+    /** 1 baris = 1 HARI x 1 mitra x 1 produk (kolom bulan tetap ada). Omset = jumlah subtotal item. */
     public function penjualanProduk(Request $request): JsonResponse
     {
         [$start, $end] = $this->range($request);
@@ -83,14 +83,16 @@ class PowerBiController extends Controller
         $seg = $this->segmenSql();
         $bulan = "DATE_FORMAT(o.tanggal_order, '%Y-%m-01')";
         $nama = "COALESCE(NULLIF(p.nama, ''), NULLIF(i.nama_produk_raw, ''), '(tanpa nama)')";
-        $brand = "COALESCE(NULLIF(p.brand, ''), NULLIF(i.brand, ''), '(tanpa brand)')";
+        // Brand dari order_items dulu (bukan master produk) -- SAMA dengan
+        // SalesOverviewController::buildBrandSegments() di website.
+        $brand = "COALESCE(NULLIF(i.brand, ''), NULLIF(p.brand, ''), '(tanpa brand)')";
         // Sama seperti omsetHarian: hitung kolom per item dulu, GROUP BY di luar.
         $baris = DB::table('order_items as i')
             ->join('orders as o', 'o.id', '=', 'i.order_id')
             ->leftJoin('produk as p', 'p.id', '=', 'i.produk_id')
             ->leftJoinSub($this->latestDeals(), 'sd', $this->segmenJoin())
             ->whereBetween('o.tanggal_order', [$start->toDateString(), $end->toDateString()])
-            ->selectRaw("$bulan as bulan, o.mitra_id,
+            ->selectRaw("DATE(o.tanggal_order) as tanggal, $bulan as bulan, o.mitra_id,
                 $kae as kae_code,
                 $seg as segmen,
                 i.produk_id,
@@ -98,17 +100,20 @@ class PowerBiController extends Controller
                 $brand as brand,
                 i.qty, i.subtotal, o.id as order_id");
 
-        $keys = ['x.bulan', 'x.mitra_id', 'x.kae_code', 'x.segmen', 'x.produk_id', 'x.produk_nama', 'x.brand'];
+        // Per HARI (bukan per bulan) supaya Power BI bisa bandingkan MTD vs
+        // bulan lalu s.d. tanggal yang sama, seperti DashboardController.
+        $keys = ['x.tanggal', 'x.bulan', 'x.mitra_id', 'x.kae_code', 'x.segmen', 'x.produk_id', 'x.produk_nama', 'x.brand'];
         $query = DB::query()->fromSub($baris, 'x')->groupBy($keys);
         foreach ($keys as $k) {
             $query->orderBy($k);
         }
-        $query->selectRaw('x.bulan, x.mitra_id, x.kae_code, x.segmen, x.produk_id, x.produk_nama, x.brand,
+        $query->selectRaw('x.tanggal, x.bulan, x.mitra_id, x.kae_code, x.segmen, x.produk_id, x.produk_nama, x.brand,
                 SUM(x.qty) as qty,
                 SUM(x.subtotal) as omset_item,
                 COUNT(DISTINCT x.order_id) as jumlah_order');
 
         return $this->paginated($request, $query, fn ($r) => [
+            'tanggal' => $r->tanggal,
             'bulan' => $r->bulan,
             'mitra_id' => (int) $r->mitra_id,
             'kae_code' => $r->kae_code,

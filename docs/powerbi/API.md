@@ -49,14 +49,14 @@ curl -H "X-API-KEY: KUNCI" "https://srn.perusahaan.com/api/powerbi/omset-harian"
 ```
 
 ### 2. `GET /api/powerbi/penjualan-produk` (berhalaman)
-1 baris = 1 bulan × 1 mitra × 1 produk. `produk_id` bisa `null` untuk item yang belum ter-mapping ke master produk (nama & brand tetap terisi).
+1 baris = 1 **hari** × 1 mitra × 1 produk (`tanggal` = hari order, `bulan` = awal bulannya). `brand` diambil dari item order dulu (sama dengan Sales Overview), baru master produk kalau kosong. `produk_id` bisa `null` untuk item yang belum ter-mapping ke master produk (nama & brand tetap terisi).
 
 ```bash
 curl -H "X-API-KEY: KUNCI" "https://srn.perusahaan.com/api/powerbi/penjualan-produk?page=1&per_page=5000"
 ```
 ```json
 [
-  {"bulan":"2026-01-01","mitra_id":36,"kae_code":"B","segmen":"OTHER","produk_id":224,"produk_nama":"Amura Spotless Radiance Darkspot Treatment","brand":"Amura","qty":10,"omset_item":375214.2,"jumlah_order":1}
+  {"tanggal":"2026-01-02","bulan":"2026-01-01","mitra_id":36,"kae_code":"B","segmen":"OTHER","produk_id":224,"produk_nama":"Amura Spotless Radiance Darkspot Treatment","brand":"Amura","qty":10,"omset_item":375214.2,"jumlah_order":1}
 ]
 ```
 

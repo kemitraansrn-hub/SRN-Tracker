@@ -514,19 +514,16 @@ table Ukuran
 		displayFolder: Halaman Mitra
 		lineageTag: 031e14a3-4666-45c3-9102-4379a23dd4eb
 
-	measure '% Mitra Tercapai' =
-			DIVIDE ( [Mitra Tercapai], [Mitra Weekly Plan] )
+	measure '% Mitra Tercapai' = DIVIDE ( [Mitra Tercapai], [Mitra Weekly Plan] )
 		formatString: 0.0%
 		displayFolder: Halaman Mitra
 		lineageTag: 0b1b521b-0945-4995-a777-a43eebdf1bc3
 
-	measure 'Label Mitra Tercapai' =
-			FORMAT ( [% Mitra Tercapai], "0.0%" ) & " dari Weekly Plan"
+	measure 'Label Mitra Tercapai' = FORMAT ( [% Mitra Tercapai], "0.0%" ) & " dari Weekly Plan"
 		displayFolder: Halaman Mitra
 		lineageTag: e45892dc-978a-4a27-9061-8870cca26e4a
 
-	measure 'Label Belum Belanja' =
-			FORMAT ( DIVIDE ( [Mitra Belum Belanja], [Mitra Weekly Plan] ), "0.0%" ) & " dari Weekly Plan"
+	measure 'Label Belum Belanja' = FORMAT ( DIVIDE ( [Mitra Belum Belanja], [Mitra Weekly Plan] ), "0.0%" ) & " dari Weekly Plan"
 		displayFolder: Halaman Mitra
 		lineageTag: fdecf724-be0e-4dc4-9617-3423eaf2a0ec
 
@@ -569,8 +566,8 @@ table Ukuran
 			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Mitra Weekly Plan</text>"
 			        & "</svg>"
 		displayFolder: Halaman Mitra
-		dataCategory: ImageUrl
 		lineageTag: 8c077d69-54a4-4d95-9083-d883aa287361
+		dataCategory: ImageUrl
 
 	measure 'SVG Kartu Belanja' =
 			-- Kartu: mitra belanja (semua, termasuk tanpa target) + MoM.
@@ -595,8 +592,8 @@ table Ukuran
 			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Mitra Belanja</text>"
 			        & "</svg>"
 		displayFolder: Halaman Mitra
-		dataCategory: ImageUrl
 		lineageTag: 99d698ff-d02a-4f0c-bd05-74f51e9e20a5
+		dataCategory: ImageUrl
 
 	measure 'SVG Kartu Belum Belanja' =
 			-- Kartu: mitra Weekly Plan yang omsetnya 0.
@@ -619,8 +616,8 @@ table Ukuran
 			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Belum Belanja</text>"
 			        & "</svg>"
 		displayFolder: Halaman Mitra
-		dataCategory: ImageUrl
 		lineageTag: 22088175-2935-4ec0-a631-d7f26f92268a
+		dataCategory: ImageUrl
 
 	measure 'SVG Kartu Tercapai' =
 			-- Kartu: Tercapai + Over RO.
@@ -643,8 +640,8 @@ table Ukuran
 			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Tercapai + Over RO</text>"
 			        & "</svg>"
 		displayFolder: Halaman Mitra
-		dataCategory: ImageUrl
 		lineageTag: 0a537a10-ae38-4919-b060-8796495de224
+		dataCategory: ImageUrl
 
 	measure 'SVG Kartu Omset Order' =
 			-- Kartu: omset order (tanpa parsial) + MoM order.
@@ -669,8 +666,279 @@ table Ukuran
 			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Omset Order (tanpa parsial)</text>"
 			        & "</svg>"
 		displayFolder: Halaman Mitra
-		dataCategory: ImageUrl
 		lineageTag: 21b674b5-dd77-4b20-a95a-bb515016d30a
+		dataCategory: ImageUrl
+
+	measure 'SKU Terjual' =
+			-- Jumlah produk berbeda yang terjual (qty > 0), termasuk item tanpa master produk.
+			CALCULATE ( DISTINCTCOUNT ( 'Penjualan Produk'[produk_nama] ), 'Penjualan Produk'[qty] > 0 )
+		formatString: #,0
+		displayFolder: Halaman Produk
+		lineageTag: 280ad482-2a7e-4e89-939c-9ff9f87fd234
+
+	measure 'Mitra Pembeli' = DISTINCTCOUNT ( 'Penjualan Produk'[mitra_id] )
+		formatString: #,0
+		displayFolder: Halaman Produk
+		lineageTag: ab7e3621-6147-4d2a-8eb7-3fb2dc27fe32
+
+	measure 'Omset Produk Bulan Lalu' =
+			-- Bulan lalu s.d. tanggal yang sama dengan hari ini (WIB) -- sama dengan DashboardController.
+			VAR _cap = [_Batas Hari MTD]
+			RETURN
+			    CALCULATE ( [Omset Produk], DATEADD ( Kalender[Tanggal], -1, MONTH ), Kalender[Hari Ke] <= _cap )
+		formatString: #,0
+		displayFolder: Halaman Produk
+		lineageTag: 4b622794-e99d-49c7-aabc-330d3c63cff9
+
+	measure 'Qty Produk Bulan Lalu' =
+			-- Bulan lalu s.d. tanggal yang sama dengan hari ini (WIB) -- sama dengan DashboardController.
+			VAR _cap = [_Batas Hari MTD]
+			RETURN
+			    CALCULATE ( [Qty Produk], DATEADD ( Kalender[Tanggal], -1, MONTH ), Kalender[Hari Ke] <= _cap )
+		formatString: #,0
+		displayFolder: Halaman Produk
+		lineageTag: 079be0d1-80a1-45ec-8114-0922aef612f5
+
+	measure 'SKU Terjual Bulan Lalu' =
+			-- Bulan lalu s.d. tanggal yang sama dengan hari ini (WIB) -- sama dengan DashboardController.
+			VAR _cap = [_Batas Hari MTD]
+			RETURN
+			    CALCULATE ( [SKU Terjual], DATEADD ( Kalender[Tanggal], -1, MONTH ), Kalender[Hari Ke] <= _cap )
+		formatString: #,0
+		displayFolder: Halaman Produk
+		lineageTag: 429be0b0-47d2-4376-bed6-8cfdae3eb18d
+
+	measure 'Mitra Pembeli Bulan Lalu' =
+			-- Bulan lalu s.d. tanggal yang sama dengan hari ini (WIB) -- sama dengan DashboardController.
+			VAR _cap = [_Batas Hari MTD]
+			RETURN
+			    CALCULATE ( [Mitra Pembeli], DATEADD ( Kalender[Tanggal], -1, MONTH ), Kalender[Hari Ke] <= _cap )
+		formatString: #,0
+		displayFolder: Halaman Produk
+		lineageTag: 2ebc63a1-906c-435a-845c-2aaa6be71e7f
+
+	measure 'Omset Produk MoM %' =
+			VAR _ini = [Omset Produk]
+			VAR _lalu = [Omset Produk Bulan Lalu]
+			RETURN
+			    IF ( ISBLANK ( _ini ) || ISBLANK ( _lalu ), BLANK (), DIVIDE ( _ini - _lalu, _lalu ) )
+		formatString: 0.0%
+		displayFolder: Halaman Produk
+		lineageTag: c9a06b0b-6b01-4bb8-9268-83def824f09b
+
+	measure 'Qty Produk MoM %' =
+			VAR _ini = [Qty Produk]
+			VAR _lalu = [Qty Produk Bulan Lalu]
+			RETURN
+			    IF ( ISBLANK ( _ini ) || ISBLANK ( _lalu ), BLANK (), DIVIDE ( _ini - _lalu, _lalu ) )
+		formatString: 0.0%
+		displayFolder: Halaman Produk
+		lineageTag: 55f5c8c0-76c7-417e-aca2-0835ccb9a5a4
+
+	measure 'SKU Terjual MoM %' =
+			VAR _ini = [SKU Terjual]
+			VAR _lalu = [SKU Terjual Bulan Lalu]
+			RETURN
+			    IF ( ISBLANK ( _ini ) || ISBLANK ( _lalu ), BLANK (), DIVIDE ( _ini - _lalu, _lalu ) )
+		formatString: 0.0%
+		displayFolder: Halaman Produk
+		lineageTag: 8424236d-ad41-4365-874a-06c9e3fcadf4
+
+	measure 'Mitra Pembeli MoM %' =
+			VAR _ini = [Mitra Pembeli]
+			VAR _lalu = [Mitra Pembeli Bulan Lalu]
+			RETURN
+			    IF ( ISBLANK ( _ini ) || ISBLANK ( _lalu ), BLANK (), DIVIDE ( _ini - _lalu, _lalu ) )
+		formatString: 0.0%
+		displayFolder: Halaman Produk
+		lineageTag: ec528def-b6df-415b-8766-20e1dc642d85
+
+	measure 'Warna MoM Omset Produk' =
+			VAR p = [Omset Produk MoM %]
+			RETURN
+			    IF ( ISBLANK ( p ), "#8A8F8C", IF ( p >= 0, "#12805C", "#E5484D" ) )
+		displayFolder: Halaman Produk
+		lineageTag: cb7e1551-c5ff-487d-8b78-3d64a972c740
+
+	measure 'Warna MoM Qty Produk' =
+			VAR p = [Qty Produk MoM %]
+			RETURN
+			    IF ( ISBLANK ( p ), "#8A8F8C", IF ( p >= 0, "#12805C", "#E5484D" ) )
+		displayFolder: Halaman Produk
+		lineageTag: 8815f23a-fe17-4f9c-b1a9-9771238ee64b
+
+	measure 'Kontribusi Produk %' = DIVIDE ( [Omset Produk], CALCULATE ( [Omset Produk], ALLSELECTED ( 'Penjualan Produk'[produk_nama] ) ) )
+		formatString: 0.0%
+		displayFolder: Halaman Produk
+		lineageTag: 04624f57-f7ba-4395-b639-a57e3ebdc69b
+
+	measure 'Harga Rata-rata' = DIVIDE ( [Omset Produk], [Qty Produk] )
+		formatString: #,0
+		displayFolder: Halaman Produk
+		lineageTag: 7e3a6479-dbdb-43c7-8874-e2116e6480cc
+
+	measure 'SKU Aktif' =
+			-- Produk aktif di master (ikut filter brand kalau dipilih).
+			VAR _b = FILTERS ( 'Penjualan Produk'[brand] )
+			RETURN
+			    COUNTROWS ( FILTER ( ALL ( Produk ), Produk[status] = "aktif" && Produk[brand] IN _b ) ) + 0
+		formatString: #,0
+		displayFolder: Halaman Produk
+		lineageTag: 04f2b789-a217-49e6-b9ac-aefbef5d4720
+
+	measure 'SKU Aktif Belum Terjual' =
+			-- Produk aktif di master yang belum terjual sama sekali di periode/filter terpilih.
+			VAR _b = FILTERS ( 'Penjualan Produk'[brand] )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            ALL ( Produk ),
+			            Produk[status] = "aktif" && Produk[brand] IN _b
+			                && ISBLANK ( CALCULATE ( [Qty Produk], REMOVEFILTERS ( 'Penjualan Produk'[brand] ) ) )
+			        )
+			    ) + 0
+		formatString: #,0
+		displayFolder: Halaman Produk
+		lineageTag: d6303f97-75e5-44f3-9fe1-7ee4172cc66d
+
+	measure '_Tren 6 Bulan' =
+			-- 1 = bulan ini atau 5 bulan sebelumnya (dipakai filter grafik tren).
+			VAR _ini = DATE ( YEAR ( UTCNOW () + 7 / 24 ), MONTH ( UTCNOW () + 7 / 24 ), 1 )
+			VAR _m = MAX ( Kalender[Awal Bulan] )
+			RETURN
+			    IF ( _m >= EDATE ( _ini, -5 ) && _m <= _ini, 1, 0 )
+		formatString: 0
+		isHidden
+		displayFolder: Halaman Produk
+		lineageTag: 53363e7f-ce13-43be-9101-ccd423f4419d
+
+	measure 'SVG Kartu Omset Produk' =
+			-- Kartu: omset produk (jumlah subtotal item = omset order) + MoM.
+			VAR _v = [Omset Produk]
+			VAR _num = IF ( ISBLANK ( _v ), "-", "Rp " & FORMAT ( _v, "#,0" ) )
+			VAR _p = [Omset Produk MoM %]
+			VAR _up = NOT ISBLANK ( _p ) && _p >= 0
+			VAR _bg = IF ( ISBLANK ( _p ), "%23EEF1F3", IF ( _up, "%23DDF3E6", "%23FDE2E2" ) )
+			VAR _fg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
+			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
+			VAR _txt = IF ( ISBLANK ( _p ), "- vs bln lalu", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25 vs bln lalu" )
+			VAR _tx = IF ( ISBLANK ( _p ), 88, 101 )
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
+			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
+			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='6' width='18' height='13' rx='3'/><path d='M16 12.5h2'/><path d='M6 6V5a2 2 0 0 1 2-2h8'/></g>"
+			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & _arrow
+			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Omset Produk</text>"
+			        & "</svg>"
+		displayFolder: Halaman Produk
+		dataCategory: ImageUrl
+		lineageTag: 16a8493c-bb36-45c5-b120-3ced2df8c069
+
+	measure 'SVG Kartu Qty Produk' =
+			-- Kartu: qty terjual + MoM.
+			VAR _v = [Qty Produk]
+			VAR _num = IF ( ISBLANK ( _v ), "-", FORMAT ( _v, "#,0" ) & " pcs" )
+			VAR _p = [Qty Produk MoM %]
+			VAR _up = NOT ISBLANK ( _p ) && _p >= 0
+			VAR _bg = IF ( ISBLANK ( _p ), "%23EEF1F3", IF ( _up, "%23DDF3E6", "%23FDE2E2" ) )
+			VAR _fg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
+			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
+			VAR _txt = IF ( ISBLANK ( _p ), "- vs bln lalu", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25 vs bln lalu" )
+			VAR _tx = IF ( ISBLANK ( _p ), 88, 101 )
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
+			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23FDEFDF'/>"
+			        & "<g transform='translate(30 30)' fill='none' stroke='%23B8650A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 8l-9-5-9 5 9 5z'/><path d='M3 8v8l9 5 9-5V8'/><path d='M12 13v8'/></g>"
+			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & _arrow
+			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Qty Terjual</text>"
+			        & "</svg>"
+		displayFolder: Halaman Produk
+		dataCategory: ImageUrl
+		lineageTag: a9c1fd1f-5709-441e-8e0f-55d3229aade5
+
+	measure 'SVG Kartu SKU Terjual' =
+			-- Kartu: SKU berbeda yang terjual + MoM.
+			VAR _v = [SKU Terjual]
+			VAR _num = IF ( ISBLANK ( _v ), "-", FORMAT ( _v, "#,0" ) )
+			VAR _p = [SKU Terjual MoM %]
+			VAR _up = NOT ISBLANK ( _p ) && _p >= 0
+			VAR _bg = IF ( ISBLANK ( _p ), "%23EEF1F3", IF ( _up, "%23DDF3E6", "%23FDE2E2" ) )
+			VAR _fg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
+			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
+			VAR _txt = IF ( ISBLANK ( _p ), "- vs bln lalu", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25 vs bln lalu" )
+			VAR _tx = IF ( ISBLANK ( _p ), 88, 101 )
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
+			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
+			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 12V4h8l10 10-8 8z'/><circle cx='7.5' cy='8.5' r='1.5'/></g>"
+			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & _arrow
+			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>SKU Terjual</text>"
+			        & "</svg>"
+		displayFolder: Halaman Produk
+		dataCategory: ImageUrl
+		lineageTag: 2bc1fa62-71b9-4f1a-b243-98b4f5907595
+
+	measure 'SVG Kartu Mitra Pembeli' =
+			-- Kartu: mitra yang membeli produk + MoM.
+			VAR _v = [Mitra Pembeli]
+			VAR _num = IF ( ISBLANK ( _v ), "-", FORMAT ( _v, "#,0" ) )
+			VAR _p = [Mitra Pembeli MoM %]
+			VAR _up = NOT ISBLANK ( _p ) && _p >= 0
+			VAR _bg = IF ( ISBLANK ( _p ), "%23EEF1F3", IF ( _up, "%23DDF3E6", "%23FDE2E2" ) )
+			VAR _fg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
+			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
+			VAR _txt = IF ( ISBLANK ( _p ), "- vs bln lalu", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25 vs bln lalu" )
+			VAR _tx = IF ( ISBLANK ( _p ), 88, 101 )
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
+			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
+			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='3.5'/><path d='M2.5 20a6.5 6.5 0 0 1 13 0'/><path d='M16 4.5a3.5 3.5 0 0 1 0 7'/><path d='M18 14.5a6.5 6.5 0 0 1 3.5 5.5'/></g>"
+			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & _arrow
+			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Mitra Pembeli</text>"
+			        & "</svg>"
+		displayFolder: Halaman Produk
+		dataCategory: ImageUrl
+		lineageTag: c7b6959d-653b-4151-b7fc-06aeb3ff2417
+
+	measure 'SVG Kartu SKU Belum Terjual' =
+			-- Kartu: SKU aktif master yang belum terjual.
+			VAR _v = [SKU Aktif Belum Terjual]
+			VAR _num = IF ( ISBLANK ( _v ), "-", FORMAT ( _v, "#,0" ) )
+			VAR _txt = "dari " & FORMAT ( [SKU Aktif], "#,0" ) & " SKU aktif"
+			VAR _bg = "%23EEF1F3"
+			VAR _fg = "%235F6662"
+			VAR _arrow = ""
+			VAR _tx = 88
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 6.3 + 12
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
+			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23EEF1F3'/>"
+			        & "<g transform='translate(30 30)' fill='none' stroke='%235F6662' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 7v6'/><path d='M12 16.5v.5'/></g>"
+			        & "<rect x='76' y='30' width='" & _w & "' height='22' rx='11' fill='" & _bg & "'/>"
+			        & _arrow
+			        & "<text x='" & _tx & "' y='45.5' font-family='Segoe UI' font-size='11' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='28' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>SKU Aktif Belum Terjual</text>"
+			        & "</svg>"
+		displayFolder: Halaman Produk
+		dataCategory: ImageUrl
+		lineageTag: 8f256caf-2022-463d-9437-b1198c04d41e
 
 	column Dummy
 		dataType: string

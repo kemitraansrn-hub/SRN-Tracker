@@ -3,7 +3,7 @@ relationship rel_omset_harian_kalender
 	toColumn: Kalender.Tanggal
 
 relationship rel_penjualan_produk_kalender
-	fromColumn: 'Penjualan Produk'.bulan
+	fromColumn: 'Penjualan Produk'.tanggal
 	toColumn: Kalender.Tanggal
 
 relationship rel_target_mitra_kalender

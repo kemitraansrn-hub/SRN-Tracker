@@ -19,7 +19,7 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["DevMode"]
 
-annotation PBI_QueryOrder = ["BaseUrl","ApiKey","fnApiTabel","Ukuran","Omset Harian","Penjualan Produk","Target Mitra","Target KAE","Omset Bulanan Info","Mitra","Produk","KAE","Segmen","Wilayah"]
+annotation PBI_QueryOrder = ["BaseUrl","ApiKey","fnApiTabel","Ukuran","Omset Harian","Penjualan Produk","Target Mitra","Target KAE","Omset Bulanan Info","Mitra","Produk","KAE","Segmen","Wilayah","Status Belanja"]
 
 ref table Ukuran
 ref table 'Omset Harian'

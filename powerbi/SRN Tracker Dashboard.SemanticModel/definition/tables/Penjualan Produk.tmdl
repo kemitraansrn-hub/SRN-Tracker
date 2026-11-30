@@ -1,6 +1,16 @@
 table 'Penjualan Produk'
 	lineageTag: 0d9693ea-9957-4887-85ce-3dc68e890e89
 
+	column tanggal
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 8e055005-6047-470d-a483-98d53dd9fe2b
+		summarizeBy: none
+		sourceColumn: tanggal
+
+		annotation UnderlyingDateTimeDataType = Date
+
 	column bulan
 		dataType: dateTime
 		isHidden
@@ -78,8 +88,8 @@ table 'Penjualan Produk'
 		mode: import
 		source =
 				let
-				    Sumber = fnApiTabel("penjualan-produk", {"bulan", "mitra_id", "kae_code", "segmen", "produk_id", "produk_nama", "brand", "qty", "omset_item", "jumlah_order"}, true),
-				    Tipe = Table.TransformColumnTypes(Sumber, {{"bulan", type date}, {"mitra_id", Int64.Type}, {"kae_code", type text}, {"segmen", type text}, {"produk_id", Int64.Type}, {"produk_nama", type text}, {"brand", type text}, {"qty", Int64.Type}, {"omset_item", type number}, {"jumlah_order", Int64.Type}}, "en-US")
+				    Sumber = fnApiTabel("penjualan-produk", {"tanggal", "bulan", "mitra_id", "kae_code", "segmen", "produk_id", "produk_nama", "brand", "qty", "omset_item", "jumlah_order"}, true),
+				    Tipe = Table.TransformColumnTypes(Sumber, {{"tanggal", type date}, {"bulan", type date}, {"mitra_id", Int64.Type}, {"kae_code", type text}, {"segmen", type text}, {"produk_id", Int64.Type}, {"produk_nama", type text}, {"brand", type text}, {"qty", Int64.Type}, {"omset_item", type number}, {"jumlah_order", Int64.Type}}, "en-US")
 				in
 				    Tipe
 
