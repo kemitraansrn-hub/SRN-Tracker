@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "KAE.kae_nama",
-              "nativeQueryRef": "kae_nama"
+              "nativeQueryRef": "kae_nama",
+              "active": true
             }
           ]
         }

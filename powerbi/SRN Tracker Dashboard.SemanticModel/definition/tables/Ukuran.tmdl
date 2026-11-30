@@ -835,8 +835,8 @@ table Ukuran
 			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Omset Produk</text>"
 			        & "</svg>"
 		displayFolder: Halaman Produk
-		dataCategory: ImageUrl
 		lineageTag: 16a8493c-bb36-45c5-b120-3ced2df8c069
+		dataCategory: ImageUrl
 
 	measure 'SVG Kartu Qty Produk' =
 			-- Kartu: qty terjual + MoM.
@@ -861,8 +861,8 @@ table Ukuran
 			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Qty Terjual</text>"
 			        & "</svg>"
 		displayFolder: Halaman Produk
-		dataCategory: ImageUrl
 		lineageTag: a9c1fd1f-5709-441e-8e0f-55d3229aade5
+		dataCategory: ImageUrl
 
 	measure 'SVG Kartu SKU Terjual' =
 			-- Kartu: SKU berbeda yang terjual + MoM.
@@ -887,8 +887,8 @@ table Ukuran
 			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>SKU Terjual</text>"
 			        & "</svg>"
 		displayFolder: Halaman Produk
-		dataCategory: ImageUrl
 		lineageTag: 2bc1fa62-71b9-4f1a-b243-98b4f5907595
+		dataCategory: ImageUrl
 
 	measure 'SVG Kartu Mitra Pembeli' =
 			-- Kartu: mitra yang membeli produk + MoM.
@@ -913,8 +913,8 @@ table Ukuran
 			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Mitra Pembeli</text>"
 			        & "</svg>"
 		displayFolder: Halaman Produk
-		dataCategory: ImageUrl
 		lineageTag: c7b6959d-653b-4151-b7fc-06aeb3ff2417
+		dataCategory: ImageUrl
 
 	measure 'SVG Kartu SKU Belum Terjual' =
 			-- Kartu: SKU aktif master yang belum terjual.
@@ -937,8 +937,8 @@ table Ukuran
 			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>SKU Aktif Belum Terjual</text>"
 			        & "</svg>"
 		displayFolder: Halaman Produk
-		dataCategory: ImageUrl
 		lineageTag: 8f256caf-2022-463d-9437-b1198c04d41e
+		dataCategory: ImageUrl
 
 	measure 'Target Run Rate KAE' =
 			-- Jumlah target run-rate per KAE (menu Run Rate), TANPA target perusahaan.
@@ -981,7 +981,7 @@ table Ukuran
 		displayFolder: Halaman KAE
 		lineageTag: 28fc139b-5aa6-4823-aad2-ce5db5b85d58
 
-	measure 'Reaktivasi' = SUM ( 'Reaktivasi KAE'[reaktivasi] ) + 0
+	measure Reaktivasi = SUM ( 'Reaktivasi KAE'[reaktivasi] ) + 0
 		formatString: #,0
 		displayFolder: Halaman KAE
 		lineageTag: 25ba6bf9-553d-43b7-8bc5-97dc8b7260d0
@@ -1009,8 +1009,8 @@ table Ukuran
 			            & MAX ( _w, 12 * ( _w > 0 ) ) & "' height='12' rx='6' fill='" & _c & "'/></svg>"
 			    )
 		displayFolder: Halaman KAE
-		dataCategory: ImageUrl
 		lineageTag: 566d93cb-de12-4159-9603-070ee98cd283
+		dataCategory: ImageUrl
 
 	measure 'SVG Kartu Omset KAE' =
 			-- Kartu: omset order semua KAE (KAE di order, tanpa parsial) + MoM.
@@ -1035,8 +1035,8 @@ table Ukuran
 			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Omset KAE</text>"
 			        & "</svg>"
 		displayFolder: Halaman KAE
-		dataCategory: ImageUrl
 		lineageTag: a938efd3-f275-47a7-8fdd-9edd7c150a97
+		dataCategory: ImageUrl
 
 	measure 'SVG Kartu Target KAE' =
 			-- Kartu: target run-rate KAE + sisa yang harus dikejar.
@@ -1059,8 +1059,8 @@ table Ukuran
 			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Target Run Rate KAE</text>"
 			        & "</svg>"
 		displayFolder: Halaman KAE
-		dataCategory: ImageUrl
 		lineageTag: 222ea937-bf42-4922-b322-68279772db7a
+		dataCategory: ImageUrl
 
 	measure 'SVG Kartu Pencapaian KAE' =
 			-- Kartu: % pencapaian omset KAE vs target run-rate KAE.
@@ -1083,8 +1083,8 @@ table Ukuran
 			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Pencapaian Target</text>"
 			        & "</svg>"
 		displayFolder: Halaman KAE
-		dataCategory: ImageUrl
 		lineageTag: 628c2013-55c3-499b-8c02-517fb942fa13
+		dataCategory: ImageUrl
 
 	measure 'SVG Kartu Mitra Aktif KAE' =
 			-- Kartu: mitra aktif (order bulan itu) vs target mitra aktif KAE.
@@ -1107,8 +1107,8 @@ table Ukuran
 			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Mitra Aktif</text>"
 			        & "</svg>"
 		displayFolder: Halaman KAE
-		dataCategory: ImageUrl
 		lineageTag: 37eccc11-6d3f-4b40-b2a7-de874579db8b
+		dataCategory: ImageUrl
 
 	measure 'SVG Kartu Reaktivasi KAE' =
 			-- Kartu: reaktivasi + new mitra (sama dengan Sales Overview).
@@ -1131,8 +1131,8 @@ table Ukuran
 			        & "<text x='20' y='134' font-family='Segoe UI' font-size='12' fill='%238A8F8C'>Reaktivasi</text>"
 			        & "</svg>"
 		displayFolder: Halaman KAE
-		dataCategory: ImageUrl
 		lineageTag: c7aebd78-a114-4e98-a4b2-15bc9a00bc05
+		dataCategory: ImageUrl
 
 	column Dummy
 		dataType: string

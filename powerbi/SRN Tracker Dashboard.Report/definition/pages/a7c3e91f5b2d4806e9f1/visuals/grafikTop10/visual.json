@@ -28,6 +28,7 @@
               },
               "queryRef": "Penjualan Produk.produk_nama",
               "nativeQueryRef": "produk_nama",
+              "active": true,
               "displayName": "Produk"
             }
           ]
@@ -157,17 +158,6 @@
               "expr": {
                 "Literal": {
                   "Value": "9D"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#1A1A1A'"
-                    }
-                  }
                 }
               }
             },

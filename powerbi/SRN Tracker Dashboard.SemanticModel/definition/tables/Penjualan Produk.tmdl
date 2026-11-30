@@ -1,16 +1,6 @@
 table 'Penjualan Produk'
 	lineageTag: 0d9693ea-9957-4887-85ce-3dc68e890e89
 
-	column tanggal
-		dataType: dateTime
-		isHidden
-		formatString: dd mmm yyyy
-		lineageTag: 8e055005-6047-470d-a483-98d53dd9fe2b
-		summarizeBy: none
-		sourceColumn: tanggal
-
-		annotation UnderlyingDateTimeDataType = Date
-
 	column bulan
 		dataType: dateTime
 		isHidden
@@ -83,6 +73,16 @@ table 'Penjualan Produk'
 		lineageTag: 72a4ccca-bed0-4f51-86c1-048a2aa529f0
 		summarizeBy: sum
 		sourceColumn: jumlah_order
+
+	column tanggal
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 8e055005-6047-470d-a483-98d53dd9fe2b
+		summarizeBy: none
+		sourceColumn: tanggal
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	partition 'Penjualan Produk' = m
 		mode: import

@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Penjualan Produk.brand",
-              "nativeQueryRef": "brand"
+              "nativeQueryRef": "brand",
+              "active": true
             }
           ]
         }

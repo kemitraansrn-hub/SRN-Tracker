@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Kalender.Label Bulan",
-              "nativeQueryRef": "Label Bulan"
+              "nativeQueryRef": "Label Bulan",
+              "active": true
             }
           ]
         }

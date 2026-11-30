@@ -69,3 +69,4 @@ relationship rel_reaktivasi_kae_kalender
 relationship rel_reaktivasi_kae_kae
 	fromColumn: 'Reaktivasi KAE'.kae_code
 	toColumn: KAE.kae_code
+

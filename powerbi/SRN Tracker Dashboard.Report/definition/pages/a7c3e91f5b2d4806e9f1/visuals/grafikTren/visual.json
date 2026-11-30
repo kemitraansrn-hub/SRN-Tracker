@@ -28,6 +28,7 @@
               },
               "queryRef": "Kalender.Bulan Tahun",
               "nativeQueryRef": "Bulan Tahun",
+              "active": true,
               "displayName": "Bulan"
             }
           ]
@@ -166,17 +167,6 @@
                 }
               }
             },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#8A8F8C'"
-                    }
-                  }
-                }
-              }
-            },
             "showAxisTitle": {
               "expr": {
                 "Literal": {
@@ -212,17 +202,6 @@
               "expr": {
                 "Literal": {
                   "Value": "9D"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#1A1A1A'"
-                    }
-                  }
                 }
               }
             },
