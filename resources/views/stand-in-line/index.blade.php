@@ -110,17 +110,7 @@
                                 @endif
                             </td>
                             <td style="white-space:nowrap;">
-                                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                                    @if ($r['note'])
-                                        <button type="button" class="btn" style="width:auto; font-size:11.5px; padding:5px 10px;" onclick="openSilNoteModal('{{ $r['mitra_id'] }}', '{{ addslashes($r['nama']) }}', @js($r['note']->catatan))">Edit Note</button>
-                                        <form method="POST" action="{{ route('growth-specialist.tracking-performance.stand-in-line.note.destroy', $r['note']->id) }}" onsubmit="return confirm('Hapus catatan untuk {{ addslashes($r['nama']) }}?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-danger" style="width:auto; font-size:11.5px; padding:5px 10px;">Hapus</button>
-                                        </form>
-                                    @else
-                                        <button type="button" class="btn" style="width:auto; font-size:11.5px; padding:5px 10px;" onclick="openSilNoteModal('{{ $r['mitra_id'] }}', '{{ addslashes($r['nama']) }}', '')">Note</button>
-                                    @endif
+                                <div style="display:flex; gap:6px; flex-wrap:nowrap;">
                                     @unless ($r['fuSedangRedZone'])
                                         <button type="button" class="btn btn-primary" style="width:auto; font-size:11.5px; padding:5px 10px;" onclick="openSilFuModal('{{ $r['mitra_id'] }}', '{{ addslashes($r['nama']) }}')">Catat Follow Up</button>
                                         <button type="button" class="btn btn-danger" style="width:auto; font-size:11.5px; padding:5px 10px;" onclick="openSilRedZoneModal('{{ $r['mitra_id'] }}', '{{ addslashes($r['nama']) }}')">Red Zone</button>
@@ -135,26 +125,6 @@
             </table>
         </div>
     </section>
-
-    <div class="modal-overlay" id="modal-sil-note" style="display:none;">
-        <div class="modal-box">
-            <div class="modal-title" id="sil-note-title">Catatan</div>
-            <form method="POST" action="{{ route('growth-specialist.tracking-performance.stand-in-line.note.store') }}">
-                @csrf
-                <input type="hidden" name="mitra_id" id="sil-note-mitra-id">
-                <input type="hidden" name="bulan" value="{{ $bulan }}">
-                <input type="hidden" name="tahun" value="{{ $tahun }}">
-                <div class="field">
-                    <label>Alasan/kendala belum upload laporan</label>
-                    <textarea name="catatan" id="sil-note-catatan" rows="4" required></textarea>
-                </div>
-                <div class="modal-actions" style="margin-top:16px; display:flex; gap:8px; justify-content:flex-end;">
-                    <button type="button" class="btn" style="width:auto;" onclick="closeSilNoteModal()">Batal</button>
-                    <button type="submit" class="btn btn-primary" style="width:auto;">Simpan</button>
-                </div>
-            </form>
-        </div>
-    </div>
 
     <div class="modal-overlay" id="modal-sil-fu" style="display:none;">
         <div class="modal-box">
@@ -235,15 +205,6 @@
     </div>
 
     <script>
-        function openSilNoteModal(mitraId, nama, catatan) {
-            document.getElementById('sil-note-mitra-id').value = mitraId;
-            document.getElementById('sil-note-title').textContent = 'Catatan — ' + nama;
-            document.getElementById('sil-note-catatan').value = catatan || '';
-            document.getElementById('modal-sil-note').style.display = 'flex';
-        }
-        function closeSilNoteModal() {
-            document.getElementById('modal-sil-note').style.display = 'none';
-        }
         function openSilFuModal(mitraId, nama) {
             document.getElementById('sil-fu-mitra-id').value = mitraId;
             document.getElementById('sil-fu-title').textContent = 'Catat Follow-up — ' + nama;
