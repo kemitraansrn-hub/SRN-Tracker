@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DevelopmentFollowupLog;
 use App\Models\LmsEnrollment;
 use App\Models\LmsStep;
 use App\Models\LmsStepCompletion;
@@ -278,7 +279,14 @@ class SetUpLmsController extends Controller
         $notesByMitra = SetUpLmsNote::where('platform', $tab)
             ->whereIn('mitra_id', $mitraRows->pluck('id'))->get()->keyBy('mitra_id');
 
-        $rows = $mitraRows->map(function (Mitra $m) use ($completionsByMitra, $steps, $segmenMap, $kaeMap, $notesByMitra) {
+        // Follow Up tahap Set Up LMS (Tahap B, 2026-12-01) -- histori +
+        // status Red Zone-nya INDEPENDEN dari platform tab yang lagi dibuka
+        // (1 mitra = 1 status follow-up Set Up LMS, gak dipecah per
+        // platform), lihat DevelopmentFollowupLog::historiDanRedZone().
+        ['logsByMitra' => $fuLogsByMitra, 'sedangRedZone' => $fuSedangRedZone] =
+            DevelopmentFollowupLog::historiDanRedZone($mitraRows->pluck('id'), DevelopmentFollowupLog::TAHAP_SET_UP_LMS);
+
+        $rows = $mitraRows->map(function (Mitra $m) use ($completionsByMitra, $steps, $segmenMap, $kaeMap, $notesByMitra, $fuLogsByMitra, $fuSedangRedZone) {
             $done = $completionsByMitra->get($m->id, collect());
             $pct = $steps->count() > 0 ? (int) round($done->count() / $steps->count() * 100) : 0;
 
@@ -290,6 +298,8 @@ class SetUpLmsController extends Controller
                 'pct' => $pct,
                 'status' => self::statusLabel($pct),
                 'note' => $notesByMitra->get($m->id),
+                'fuLogs' => $fuLogsByMitra->get($m->id, collect()),
+                'fuSedangRedZone' => $fuSedangRedZone->contains($m->id),
             ];
         });
 

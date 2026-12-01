@@ -101,6 +101,7 @@
             <form method="POST" action="{{ route('growth-specialist.followup.store') }}">
                 @csrf
                 <input type="hidden" name="mitra_id" id="catat-fu-mitra-id">
+                <input type="hidden" name="tahap" value="profiling">
                 <div class="field">
                     <label>Tanggal Follow-up</label>
                     <input type="date" name="tanggal_fu" value="{{ now()->toDateString() }}" required>

@@ -223,7 +223,7 @@
                             @foreach ($steps as $step)
                                 <th style="min-width:86px; font-size:10.5px; white-space:normal; text-align:center;" title="{{ $step->judul }}">{{ $step->urutan }}. {{ $step->judul }}</th>
                             @endforeach
-                            <th>% Selesai</th><th>Status</th><th></th>
+                            <th>% Selesai</th><th>Status</th><th>Follow Up</th><th></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -243,7 +243,20 @@
                                 @endforeach
                                 <td class="tnum" style="font-weight:700;">{{ $r->pct }}%</td>
                                 <td><span class="chip chip-{{ $statusColor[$r->status] }}">{{ $r->status }}</span></td>
-                                <td>
+                                <td style="max-width:200px;">
+                                    @if ($r->fuSedangRedZone)
+                                        <span class="chip chip-critical">Red Zone</span>
+                                    @else
+                                        <div style="display:flex; gap:4px; flex-wrap:nowrap; overflow-x:auto; padding-bottom:2px;">
+                                            @forelse ($r->fuLogs as $log)
+                                                <button type="button" class="chip {{ $log->status_followup === 'Red Zone' ? 'chip-critical' : 'chip-neutral' }}" style="cursor:pointer; flex-shrink:0; white-space:nowrap;" title="Lihat kendala" onclick="openLmsDetailFu('{{ $log->status_followup }}', '{{ $log->tanggal_fu->format('d/m/Y') }}', @js($log->alasan_kendala ?? ''), @js($log->catatan ?? ''), '{{ route('growth-specialist.followup.destroy', $log) }}')">{{ $log->status_followup }}</button>
+                                            @empty
+                                                <span class="chip chip-neutral" style="flex-shrink:0; white-space:nowrap;">Belum FU</span>
+                                            @endforelse
+                                        </div>
+                                    @endif
+                                </td>
+                                <td style="white-space:nowrap;">
                                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
                                         <button type="button" class="btn" style="width:auto; font-size:11.5px; padding:5px 10px; {{ $r->note ? 'border-color:var(--warn);' : '' }}" onclick="openLmsNoteModal('{{ $r->mitra->id }}', '{{ addslashes($r->mitra->nama) }}', @js($r->note->catatan ?? ''))" title="{{ $r->note ? 'Sudah ada catatan' : 'Belum ada catatan' }}">{{ $r->note ? 'Note ✎' : 'Note' }}</button>
                                         <form method="POST" action="{{ route('growth-specialist.set-up-lms.enroll.destroy') }}" onsubmit="return confirm('Hapus {{ addslashes($r->mitra->nama) }} dari LMS {{ $platformLabel }}? Semua centang dan link GDrive-nya ikut terhapus.');">
@@ -253,11 +266,15 @@
                                             <input type="hidden" name="platform" value="{{ $tab }}">
                                             <button type="submit" class="btn btn-danger" style="width:auto; font-size:11.5px; padding:5px 10px;">Hapus</button>
                                         </form>
+                                        @unless ($r->fuSedangRedZone)
+                                            <button type="button" class="btn btn-primary" style="width:auto; font-size:11.5px; padding:5px 10px;" onclick="openLmsFuModal({{ $r->mitra->id }}, @js($r->mitra->nama))">Catat Follow Up</button>
+                                            <button type="button" class="btn btn-danger" style="width:auto; font-size:11.5px; padding:5px 10px;" onclick="openLmsRedZoneModal({{ $r->mitra->id }}, @js($r->mitra->nama))">Red Zone</button>
+                                        @endunless
                                     </div>
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="{{ 7 + $steps->count() }}" style="color:var(--ink-muted);">{{ $q !== '' ? 'Tidak ada mitra yang cocok.' : 'Belum ada mitra yang terdaftar di LMS '.$platformLabel.'. Pilih mitra di atas untuk mulai.' }}</td></tr>
+                            <tr><td colspan="{{ 8 + $steps->count() }}" style="color:var(--ink-muted);">{{ $q !== '' ? 'Tidak ada mitra yang cocok.' : 'Belum ada mitra yang terdaftar di LMS '.$platformLabel.'. Pilih mitra di atas untuk mulai.' }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -284,6 +301,85 @@
                 </form>
             </div>
         </div>
+
+        <div class="modal-overlay" id="modal-lms-fu" style="display:none;">
+            <div class="modal-box">
+                <div class="modal-title" id="lms-fu-title">Catat Follow-up</div>
+                <form method="POST" action="{{ route('growth-specialist.followup.store') }}">
+                    @csrf
+                    <input type="hidden" name="mitra_id" id="lms-fu-mitra-id">
+                    <input type="hidden" name="tahap" value="set_up_lms">
+                    <div class="field">
+                        <label>Tanggal Follow-up</label>
+                        <input type="date" name="tanggal_fu" value="{{ now()->toDateString() }}" required>
+                    </div>
+                    <div class="field">
+                        <label>Alasan / Kendala</label>
+                        <select name="alasan_kendala">
+                            <option value="">— Tidak ada —</option>
+                            @foreach (\App\Http\Controllers\DevelopmentFollowupLogController::ALASAN_KENDALA as $alasan)
+                                <option value="{{ $alasan }}">{{ $alasan }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Catatan / Tindak Lanjut</label>
+                        <textarea name="catatan" rows="3" style="resize:vertical;"></textarea>
+                    </div>
+                    <div class="modal-actions" style="margin-top:16px; display:flex; gap:8px; justify-content:flex-end;">
+                        <button type="button" class="btn" style="width:auto;" onclick="closeLmsFuModal()">Batal</button>
+                        <button type="submit" class="btn btn-primary" style="width:auto;">Simpan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="modal-lms-red-zone" style="display:none;">
+            <div class="modal-box">
+                <div class="modal-title" id="lms-red-zone-title">Pindahkan ke Red Zone</div>
+                <div class="card-hint" style="margin-bottom:12px;">Mitra ini udah dicoba di-follow-up tapi beneran gak mau lanjut Set Up LMS? Upload bukti chat-nya dulu (screenshot percakapan) sebelum dipindahkan ke Red Zone.</div>
+                <form method="POST" action="{{ route('growth-specialist.followup.red-zone.store') }}" enctype="multipart/form-data">
+                    @csrf
+                    <input type="hidden" name="mitra_id" id="lms-red-zone-mitra-id">
+                    <input type="hidden" name="tahap" value="set_up_lms">
+                    <div class="field">
+                        <label>Bukti Chat (wajib) — gambar atau PDF</label>
+                        <input type="file" name="bukti_chat" accept=".jpg,.jpeg,.png,.pdf" required>
+                    </div>
+                    <div class="field">
+                        <label>Catatan (opsional)</label>
+                        <textarea name="catatan" rows="3" style="resize:vertical;" placeholder="Alasan singkat kenapa mitra ini di-Red-Zone-kan..."></textarea>
+                    </div>
+                    <div class="modal-actions" style="margin-top:16px; display:flex; gap:8px; justify-content:flex-end;">
+                        <button type="button" class="btn" style="width:auto;" onclick="closeLmsRedZoneModal()">Batal</button>
+                        <button type="submit" class="btn btn-danger" style="width:auto;">Pindahkan ke Red Zone</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="modal-lms-detail-fu" style="display:none;">
+            <div class="modal-box">
+                <div class="modal-title" id="lms-detail-fu-title">Follow-up</div>
+                <div style="margin-bottom:10px;">
+                    <div class="info-label" style="margin-bottom:4px;">Alasan / Kendala</div>
+                    <div id="lms-detail-fu-alasan" style="font-size:13px;">—</div>
+                </div>
+                <div style="margin-bottom:16px;">
+                    <div class="info-label" style="margin-bottom:4px;">Catatan / Tindak Lanjut</div>
+                    <div id="lms-detail-fu-catatan" style="font-size:13px; white-space:pre-line;">—</div>
+                </div>
+                <div style="display:flex; gap:8px; justify-content:flex-end;">
+                    <button type="button" class="btn" style="width:auto;" onclick="closeLmsDetailFu()">Tutup</button>
+                    <form id="lms-detail-fu-destroy-form" method="POST" action="#" onsubmit="return confirm('Hapus catatan follow-up ini?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger" style="width:auto;">Hapus</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
         <script>
             function openLmsNoteModal(mitraId, nama, catatan) {
                 document.getElementById('lms-note-mitra-id').value = mitraId;
@@ -293,6 +389,32 @@
             }
             function closeLmsNoteModal() {
                 document.getElementById('modal-lms-note').style.display = 'none';
+            }
+            function openLmsFuModal(mitraId, nama) {
+                document.getElementById('lms-fu-mitra-id').value = mitraId;
+                document.getElementById('lms-fu-title').textContent = 'Catat Follow-up — ' + nama;
+                document.getElementById('modal-lms-fu').style.display = 'flex';
+            }
+            function closeLmsFuModal() {
+                document.getElementById('modal-lms-fu').style.display = 'none';
+            }
+            function openLmsRedZoneModal(mitraId, nama) {
+                document.getElementById('lms-red-zone-mitra-id').value = mitraId;
+                document.getElementById('lms-red-zone-title').textContent = 'Pindahkan ke Red Zone — ' + nama;
+                document.getElementById('modal-lms-red-zone').style.display = 'flex';
+            }
+            function closeLmsRedZoneModal() {
+                document.getElementById('modal-lms-red-zone').style.display = 'none';
+            }
+            function openLmsDetailFu(status, tanggal, alasan, catatan, destroyUrl) {
+                document.getElementById('lms-detail-fu-title').textContent = 'Follow-up ' + tanggal + ' — ' + status;
+                document.getElementById('lms-detail-fu-alasan').textContent = alasan || '—';
+                document.getElementById('lms-detail-fu-catatan').textContent = catatan || '—';
+                document.getElementById('lms-detail-fu-destroy-form').action = destroyUrl;
+                document.getElementById('modal-lms-detail-fu').style.display = 'flex';
+            }
+            function closeLmsDetailFu() {
+                document.getElementById('modal-lms-detail-fu').style.display = 'none';
             }
         </script>
     @endif

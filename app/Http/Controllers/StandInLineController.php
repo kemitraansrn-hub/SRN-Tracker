@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DevelopmentFollowupLog;
 use App\Models\LmsStep;
 use App\Models\Mitra;
 use App\Models\SpecialDeal;
@@ -169,6 +170,12 @@ class StandInLineController extends Controller
             ->whereIn('mitra_id', $mitraRows->pluck('id'))
             ->get()->keyBy('mitra_id');
 
+        // Follow Up tahap Tracking Performance (Tahap B, 2026-12-01) --
+        // histori + status Red Zone-nya, lihat
+        // DevelopmentFollowupLog::historiDanRedZone().
+        ['logsByMitra' => $fuLogsByMitra, 'sedangRedZone' => $fuSedangRedZone] =
+            DevelopmentFollowupLog::historiDanRedZone($mitraRows->pluck('id'), DevelopmentFollowupLog::TAHAP_TRACKING_PERFORMANCE);
+
         $rows = $mitraRows->map(fn (Mitra $m) => [
             'mitra_id' => $m->id,
             'kode_mitra' => $m->kode_mitra,
@@ -177,6 +184,8 @@ class StandInLineController extends Controller
             'segmen' => $segmenMap[$m->id] ?? '—',
             'weeks' => $weeksByMitra->get($m->id, []),
             'note' => $notesByMitra->get($m->id),
+            'fuLogs' => $fuLogsByMitra->get($m->id, collect()),
+            'fuSedangRedZone' => $fuSedangRedZone->contains($m->id),
         ]);
 
         // ?belum_upload=1 -- dipakai link drop-off funnel Dashboard

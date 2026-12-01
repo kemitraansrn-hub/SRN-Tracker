@@ -176,31 +176,52 @@ class DevelopmentFollowupLogController extends Controller
             ->pluck('tb.mitra_id');
     }
 
+    /**
+     * Generik buat ketiga tahap (2026-12-01, Tahap B) -- dipanggil dari
+     * modal "Catat Follow Up" di development-followup/index.blade.php
+     * (tahap=profiling), set-up-lms/index.blade.php (tahap=set_up_lms), dan
+     * stand-in-line/index.blade.php (tahap=tracking_performance), hidden
+     * input `tahap` di tiap modal yang nentuin. Sebelumnya di-hardcode
+     * tahap=profiling di sini -- sekarang ambil dari request & divalidasi.
+     */
     public function store(Request $request): RedirectResponse
     {
         $user = $request->user();
-        $data = $this->validated($request);
+
+        $data = $request->validate([
+            'mitra_id' => ['required', 'exists:mitra,id'],
+            'tahap' => ['required', 'in:'.implode(',', array_keys(DevelopmentFollowupLog::TAHAP_LABEL))],
+            'tanggal_fu' => ['required', 'date'],
+            'alasan_kendala' => ['nullable', 'string'],
+            'catatan' => ['nullable', 'string'],
+            'jam_mulai' => ['nullable', 'date_format:H:i'],
+            'jam_selesai' => ['nullable', 'date_format:H:i', 'after:jam_mulai'],
+        ], [
+            'mitra_id.required' => 'Mitra tidak ditemukan, coba muat ulang halaman lalu buka lagi modal Catat Follow-up-nya.',
+            'mitra_id.exists' => 'Mitra tidak valid, coba muat ulang halaman lalu buka lagi modal Catat Follow-up-nya.',
+        ]);
+
+        $tahap = $data['tahap'];
 
         // scopedMitraBisaDifollowup() (BUKAN scopedMitra() biasa) -- mitra
-        // yang masih Red Zone gak boleh di-follow-up lagi sampai belanja,
-        // baik dari UI (gak muncul di daftar) maupun kalau ada yang coba
-        // kirim mitra_id-nya langsung.
-        $mitra = $this->scopedMitraBisaDifollowup($user)->findOrFail($data['mitra_id']);
+        // yang masih Red Zone DI TAHAP INI gak boleh di-follow-up lagi
+        // sampai belanja, baik dari UI (gak muncul di daftar) maupun kalau
+        // ada yang coba kirim mitra_id-nya langsung.
+        $mitra = $this->scopedMitraBisaDifollowup($user, $tahap)->findOrFail($data['mitra_id']);
 
         $tanggal = Carbon::parse($data['tanggal_fu']);
 
         DevelopmentFollowupLog::create([
             ...$data,
             'user_id' => $user->id,
-            'tahap' => DevelopmentFollowupLog::TAHAP_PROFILING,
             'minggu' => \App\Models\WeekPeriod::resolveWeek($tanggal),
-            'status_followup' => DevelopmentFollowupLog::statusUntukFollowupBaru($mitra->id, DevelopmentFollowupLog::TAHAP_PROFILING),
+            'status_followup' => DevelopmentFollowupLog::statusUntukFollowupBaru($mitra->id, $tahap),
             'total_menit' => $this->hitungTotalMenit($data),
         ]);
 
-        // Modal Catat Follow Up dipanggil langsung dari tabel index() --
-        // balik ke situ (bukan ke halaman create, yang sudah dihapus
-        // 2026-11-27 karena digantikan modal inline).
+        // Modal Catat Follow Up dipanggil langsung dari tabel index halaman
+        // masing-masing -- balik ke situ (back(), bukan redirect ke 1 route
+        // tetap), biar GS tetap di halaman yang lagi dia kerjakan.
         return back()->with('status', 'Follow-up untuk '.$mitra->nama.' berhasil dicatat.');
     }
 
@@ -276,11 +297,28 @@ class DevelopmentFollowupLogController extends Controller
 
     public function destroy(Request $request, DevelopmentFollowupLog $followupLog): RedirectResponse
     {
-        $this->scopedMitra($request->user())->findOrFail($followupLog->mitra_id);
+        $user = $request->user();
 
+        // Cek KAE scope langsung ke mitra-nya (BUKAN scopedMitra() yang
+        // roster-nya Profiling-only) -- log ini bisa dari tahap manapun.
+        if ($user->role === 'kae') {
+            Mitra::where('id', $followupLog->mitra_id)->where('kae_code', $user->kae_code)->firstOrFail();
+        }
+
+        $tahap = $followupLog->tahap;
         $followupLog->delete();
 
-        return redirect()->route('growth-specialist.followup.index')->with('status', 'Follow-up berhasil dihapus.');
+        return redirect()->route($this->indexRouteFor($tahap))->with('status', 'Follow-up berhasil dihapus.');
+    }
+
+    /** Dipakai destroy() -- balik ke halaman yang sesuai tahap log yang dihapus, bukan selalu ke Follow Up Development (Profiling). */
+    private function indexRouteFor(string $tahap): string
+    {
+        return match ($tahap) {
+            DevelopmentFollowupLog::TAHAP_SET_UP_LMS => 'growth-specialist.set-up-lms',
+            DevelopmentFollowupLog::TAHAP_TRACKING_PERFORMANCE => 'growth-specialist.tracking-performance.stand-in-line',
+            default => 'growth-specialist.followup.index',
+        };
     }
 
     private function validated(Request $request): array
@@ -323,22 +361,32 @@ class DevelopmentFollowupLogController extends Controller
     }
 
     /**
-     * scopedMitra() TAPI ngecualikan: (1) mitra yang masih Red Zone (belum
-     * belanja lagi sejak follow-up ke-3 -- lihat
-     * DevelopmentFollowupLog::mitraIdsSedangRedZone()), dan (2) mitra yang
-     * SUDAH masuk Profiling (sama seperti index(), tujuan follow-up ini
-     * mendorong mitra masuk Profiling) — dipakai buat store(): mitra yang
-     * sudah masuk salah satu kondisi di atas sengaja gak boleh
-     * di-follow-up BARU lagi (tombol "Catat Follow Up"-nya juga gak
-     * muncul di index() karena baris mitranya sendiri udah gak
-     * ditampilkan), 2026-11-27.
+     * Mitra yang boleh di-follow-up BARU di tahap ini -- SELALU ngecualikan
+     * mitra yang masih Red Zone DI TAHAP ITU (belum belanja lagi, lihat
+     * DevelopmentFollowupLog::mitraIdsSedangRedZone()). Khusus Profiling,
+     * ngecualikan juga mitra yang SUDAH masuk Profiling + Pareto/RTP (sama
+     * seperti index(), tujuan follow-up ini mendorong mitra masuk
+     * Profiling) -- rosternya roster Weekly Plan (scopedMitra()).
+     *
+     * Set Up LMS/Tracking Performance (Tahap B, 2026-12-01) BELUM punya
+     * roster presisi sendiri di controller ini (itu ada di
+     * SetUpLmsController/StandInLineController masing-masing) -- cukup cek
+     * mitra aktif + scope KAE (superset dari roster tahap manapun), karena
+     * tombolnya sendiri cuma muncul di baris yang memang sudah tampil di
+     * tabel tahap itu.
      */
-    private function scopedMitraBisaDifollowup(User $user)
+    private function scopedMitraBisaDifollowup(User $user, string $tahap)
     {
-        return $this->scopedMitra($user)
-            ->whereDoesntHave('profilGrowth')
-            ->whereNotIn('id', $this->mitraIdsParetoAtauRtp())
-            ->whereNotIn('id', DevelopmentFollowupLog::mitraIdsSedangRedZone(DevelopmentFollowupLog::TAHAP_PROFILING));
+        if ($tahap === DevelopmentFollowupLog::TAHAP_PROFILING) {
+            return $this->scopedMitra($user)
+                ->whereDoesntHave('profilGrowth')
+                ->whereNotIn('id', $this->mitraIdsParetoAtauRtp())
+                ->whereNotIn('id', DevelopmentFollowupLog::mitraIdsSedangRedZone($tahap));
+        }
+
+        return Mitra::where('status', 'aktif')
+            ->when($user->role === 'kae', fn ($q) => $q->where('kae_code', $user->kae_code))
+            ->whereNotIn('id', DevelopmentFollowupLog::mitraIdsSedangRedZone($tahap));
     }
 
     /**
