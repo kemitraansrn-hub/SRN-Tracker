@@ -312,6 +312,11 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "syncGroup": {
+      "groupName": "Label Bulan",
+      "fieldChanges": true,
+      "filterChanges": true
+    }
   }
 }
