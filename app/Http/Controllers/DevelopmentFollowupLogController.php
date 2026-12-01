@@ -11,6 +11,8 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
@@ -97,8 +99,16 @@ class DevelopmentFollowupLogController extends Controller
         // whereDoesntHave('profilGrowth') -- cuma tampilin mitra yang BELUM
         // masuk Profiling: tujuan menu ini mendorong mitra masuk Profiling,
         // begitu sudah masuk gak perlu di-follow-up lagi lewat sini.
+        // whereNotIn Pareto/RTP (2026-12-01) -- mitra segmen itu udah besar,
+        // gak perlu didorong profiling lewat sini (segmen TERAKHIR mitra di
+        // target_bulanan, lihat mitraIdsParetoAtauRtp()).
+        // whereNotIn sedangRedZone(profiling) -- begitu di-Red-Zone-kan
+        // (otomatis FU3 ATAU tombol manual), mitra "pindah" dari daftar ini
+        // ke menu Red Zone, gak nongol lagi di sini.
         $mitraList = $this->scopedMitra($user)
             ->whereDoesntHave('profilGrowth')
+            ->whereNotIn('id', $this->mitraIdsParetoAtauRtp())
+            ->whereNotIn('id', DevelopmentFollowupLog::mitraIdsSedangRedZone(DevelopmentFollowupLog::TAHAP_PROFILING))
             ->when($q !== '', fn ($qr) => $qr->where('nama', 'like', "%{$q}%"))
             ->when($user->role !== 'kae' && $request->filled('kae_code'), fn ($qr) => $qr->where('kae_code', $request->input('kae_code')))
             ->orderBy('nama')
@@ -107,17 +117,16 @@ class DevelopmentFollowupLogController extends Controller
         $segmenMap = SpecialDeal::segmenByMitraId(now());
         $kaeMap = User::kaeNameMap();
 
-        // Histori follow-up per mitra, urut kronologis -- ditampilin
-        // berjejer sebagai chip yang bisa diklik (bukan satu baris per
-        // follow-up kayak Follow-up Log Sales).
+        // Histori follow-up per mitra tahap Profiling, urut kronologis --
+        // ditampilin berjejer sebagai chip yang bisa diklik (bukan satu
+        // baris per follow-up kayak Follow-up Log Sales).
         $logsByMitra = DevelopmentFollowupLog::whereIn('mitra_id', $mitraList->pluck('id'))
+            ->where('tahap', DevelopmentFollowupLog::TAHAP_PROFILING)
             ->orderBy('tanggal_fu')->orderBy('id')
             ->get()
             ->groupBy('mitra_id');
 
-        $mitraSedangRedZone = DevelopmentFollowupLog::mitraIdsSedangRedZone();
-
-        $rows = $mitraList->map(function (Mitra $m) use ($kaeMap, $segmenMap, $logsByMitra, $mitraSedangRedZone) {
+        $rows = $mitraList->map(function (Mitra $m) use ($kaeMap, $segmenMap, $logsByMitra) {
             $logs = $logsByMitra->get($m->id, collect());
 
             return (object) [
@@ -126,26 +135,45 @@ class DevelopmentFollowupLogController extends Controller
                 'segmen' => $segmenMap[$m->id] ?? null,
                 'logs' => $logs,
                 'statusTerakhir' => $logs->last()->status_followup ?? 'Belum FU',
-                'sedangRedZone' => $mitraSedangRedZone->contains($m->id),
+                // Selalu false di sini -- mitra yang sedang Red Zone udah
+                // di-exclude total dari $mitraList di atas (2026-12-01,
+                // "pindah" ke menu Red Zone), field ini dipertahankan cuma
+                // biar export()/view gak perlu diubah strukturnya.
+                'sedangRedZone' => false,
             ];
         });
 
         // Filter by Status FU, diterapkan sesudah $rows dirakit karena
         // status-nya hasil hitungan dari histori log, bukan kolom di
-        // tabel mitra, 2026-11-27. "Red Zone" BUKAN label literal yang
-        // tersimpan (itu "FU 3", lihat
-        // DevelopmentFollowupLog::STATUS_PEMICU_RED_ZONE) -- filter ini
-        // cocokkan ke $sedangRedZone (lagi diblokir, belum belanja lagi),
-        // bukan ke teks statusTerakhir, biar mitra yang sudah lulus/belanja
-        // lagi (gak lagi diblokir) gak ikut kefilter walau log terakhirnya
-        // masih "FU 3".
-        if ($statusFu === 'Red Zone') {
-            $rows = $rows->where('sedangRedZone', true)->values();
-        } elseif ($statusFu !== '') {
+        // tabel mitra. "Red Zone" gak ada lagi di pilihan filter ini
+        // (2026-12-01) -- mitra Red Zone udah gak pernah nongol di tabel
+        // ini sama sekali, jadi gak ada yang perlu difilter ke situ.
+        if ($statusFu !== '') {
             $rows = $rows->where('statusTerakhir', $statusFu)->values();
         }
 
         return $rows;
+    }
+
+    /**
+     * Mitra_id yang segmen TERAKHIR-nya (baris target_bulanan paling baru,
+     * bukan harus bulan berjalan -- biar gak kosong kalau Target Bulanan
+     * bulan ini belum diupload) adalah PARETO atau RTP (ROAD TO PARETO) --
+     * dikecualikan dari Follow Up Development, 2026-12-01.
+     */
+    private function mitraIdsParetoAtauRtp(): \Illuminate\Support\Collection
+    {
+        $periodeTerakhir = DB::table('target_bulanan')
+            ->selectRaw('mitra_id, MAX(tahun * 12 + bulan) as periode')
+            ->groupBy('mitra_id');
+
+        return DB::table('target_bulanan as tb')
+            ->joinSub($periodeTerakhir, 'terakhir', function ($join) {
+                $join->on('tb.mitra_id', '=', 'terakhir.mitra_id')
+                    ->whereRaw('(tb.tahun * 12 + tb.bulan) = terakhir.periode');
+            })
+            ->whereIn('tb.segmen', ['PARETO', 'RTP (ROAD TO PARETO)'])
+            ->pluck('tb.mitra_id');
     }
 
     public function store(Request $request): RedirectResponse
@@ -164,8 +192,9 @@ class DevelopmentFollowupLogController extends Controller
         DevelopmentFollowupLog::create([
             ...$data,
             'user_id' => $user->id,
+            'tahap' => DevelopmentFollowupLog::TAHAP_PROFILING,
             'minggu' => \App\Models\WeekPeriod::resolveWeek($tanggal),
-            'status_followup' => DevelopmentFollowupLog::statusUntukFollowupBaru($mitra->id),
+            'status_followup' => DevelopmentFollowupLog::statusUntukFollowupBaru($mitra->id, DevelopmentFollowupLog::TAHAP_PROFILING),
             'total_menit' => $this->hitungTotalMenit($data),
         ]);
 
@@ -173,6 +202,47 @@ class DevelopmentFollowupLogController extends Controller
         // balik ke situ (bukan ke halaman create, yang sudah dihapus
         // 2026-11-27 karena digantikan modal inline).
         return back()->with('status', 'Follow-up untuk '.$mitra->nama.' berhasil dicatat.');
+    }
+
+    /**
+     * Tombol "Red Zone" manual (2026-12-01) — GS udah yakin duluan mitra
+     * gak mau diprofiling/lanjut, gak perlu nunggu FU3 otomatis. Wajib
+     * upload bukti chat dulu (divalidasi di sini) sebelum beneran
+     * ke-apply — begitu tersimpan, mitra ini "pindah" dari daftar
+     * index() ke menu Red Zone (lihat DevelopmentFollowupLog::
+     * mitraIdsSedangRedZone(), sekarang ngenalin status_followup literal
+     * "Red Zone" juga, bukan cuma "FU 3").
+     */
+    public function storeRedZone(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        $data = $request->validate([
+            'mitra_id' => ['required', 'exists:mitra,id'],
+            'tahap' => ['required', 'in:'.implode(',', array_keys(DevelopmentFollowupLog::TAHAP_LABEL))],
+            'bukti_chat' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+            'catatan' => ['nullable', 'string'],
+        ], [
+            'bukti_chat.required' => 'Bukti chat wajib diupload dulu sebelum mitra ini di-Red-Zone-kan.',
+        ]);
+
+        // Profiling pakai scopedMitra() yang sudah ada (roster Weekly Plan);
+        // Set Up LMS/Tracking Performance (Tahap B) belum punya scoping
+        // sendiri di controller ini, jadi sementara cuma validasi mitra-nya
+        // ada & aktif lewat scopedMitra() juga (roster-nya emang superset).
+        $mitra = $this->scopedMitra($user)->findOrFail($data['mitra_id']);
+
+        $buktiChatPath = $request->file('bukti_chat')->store('redzone-bukti-chat', 'public');
+
+        DevelopmentFollowupLog::buatRedZoneManual(
+            $mitra->id,
+            $data['tahap'],
+            $user->id,
+            $buktiChatPath,
+            $data['catatan'] ?? null,
+        );
+
+        return back()->with('status', $mitra->nama.' dipindahkan ke Red Zone.');
     }
 
     public function edit(Request $request, DevelopmentFollowupLog $followupLog): View
@@ -267,7 +337,8 @@ class DevelopmentFollowupLogController extends Controller
     {
         return $this->scopedMitra($user)
             ->whereDoesntHave('profilGrowth')
-            ->whereNotIn('id', DevelopmentFollowupLog::mitraIdsSedangRedZone());
+            ->whereNotIn('id', $this->mitraIdsParetoAtauRtp())
+            ->whereNotIn('id', DevelopmentFollowupLog::mitraIdsSedangRedZone(DevelopmentFollowupLog::TAHAP_PROFILING));
     }
 
     /**

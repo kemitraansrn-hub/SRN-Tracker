@@ -438,10 +438,13 @@ Route::middleware(['auth', \App\Http\Middleware\RestrictFinanceAccess::class])->
             Route::get('/', [\App\Http\Controllers\DevelopmentFollowupLogController::class, 'index'])->name('index');
             Route::get('/export', [\App\Http\Controllers\DevelopmentFollowupLogController::class, 'export'])->name('export');
             Route::post('/', [\App\Http\Controllers\DevelopmentFollowupLogController::class, 'store'])->name('store');
+            Route::post('/red-zone', [\App\Http\Controllers\DevelopmentFollowupLogController::class, 'storeRedZone'])->name('red-zone.store');
             Route::get('/{followupLog}/edit', [\App\Http\Controllers\DevelopmentFollowupLogController::class, 'edit'])->name('edit');
             Route::put('/{followupLog}', [\App\Http\Controllers\DevelopmentFollowupLogController::class, 'update'])->name('update');
             Route::delete('/{followupLog}', [\App\Http\Controllers\DevelopmentFollowupLogController::class, 'destroy'])->name('destroy');
         });
+
+        Route::get('red-zone', [\App\Http\Controllers\RedZoneController::class, 'index'])->name('red-zone');
     });
 
     Route::prefix('notifications')->name('notifications.')->group(function () {

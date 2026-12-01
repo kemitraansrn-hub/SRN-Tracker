@@ -5,15 +5,29 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 #[Fillable([
-    'tanggal_fu', 'minggu', 'mitra_id', 'user_id',
-    'status_followup', 'alasan_kendala', 'catatan',
+    'tanggal_fu', 'minggu', 'mitra_id', 'user_id', 'tahap',
+    'status_followup', 'alasan_kendala', 'catatan', 'bukti_chat',
     'jam_mulai', 'jam_selesai', 'total_menit',
 ])]
 class DevelopmentFollowupLog extends Model
 {
+    public const TAHAP_PROFILING = 'profiling';
+
+    public const TAHAP_SET_UP_LMS = 'set_up_lms';
+
+    public const TAHAP_TRACKING_PERFORMANCE = 'tracking_performance';
+
+    public const TAHAP_LABEL = [
+        self::TAHAP_PROFILING => 'Profiling',
+        self::TAHAP_SET_UP_LMS => 'Set Up LMS',
+        self::TAHAP_TRACKING_PERFORMANCE => 'Tracking Performance',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -31,28 +45,42 @@ class DevelopmentFollowupLog extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function buktiChatUrl(): ?string
+    {
+        return $this->bukti_chat ? Storage::disk('public')->url($this->bukti_chat) : null;
+    }
+
     /**
-     * Label "FU 3" dipakai sebagai PEMICU status Red Zone (lihat
-     * mitraIdsSedangRedZone()) — sengaja BUKAN disimpan literal "Red Zone"
-     * di kolom status_followup, biar gak dobel tampil "Red Zone" + "Red
-     * Zone" di tabel (chip histori + label kolom Aksi) — chip histori
-     * tetap nampilin "FU 3" apa adanya, status "Red Zone"-nya cuma
-     * muncul di kolom Aksi (2026-11-27, koreksi dari user).
+     * Label "FU 3" dipakai sebagai salah satu PEMICU status Red Zone
+     * (lihat mitraIdsSedangRedZone()) — sengaja BUKAN disimpan literal
+     * "Red Zone" di kolom status_followup buat follow-up BIASA, biar gak
+     * dobel tampil "Red Zone" + "Red Zone" di tabel (chip histori + label
+     * kolom Aksi) — chip histori tetap nampilin "FU 3" apa adanya, status
+     * "Red Zone"-nya cuma muncul di kolom Aksi (2026-11-27, koreksi user).
      */
     public const STATUS_PEMICU_RED_ZONE = 'FU 3';
 
     /**
-     * Status eskalasi follow-up buat mitra ini SETELAH baris baru ini
-     * dicatat — all-time, gak reset bulanan: follow-up ke-1 "FU 1", ke-2
-     * "FU 2", ke-3 dan seterusnya "FU 3" (yang otomatis bikin mitra ini
-     * masuk status Red Zone, lihat mitraIdsSedangRedZone()). KECUALI
-     * mitra ini sudah pernah "lulus" dari Red Zone (belanja lagi
-     * sesudahnya) — follow-up SESUDAH titik lulus itu dihitung dari 1
-     * lagi (siklus baru), 2026-11-27.
+     * Pemicu KEDUA status Red Zone (2026-12-01) — literal ini DISIMPAN
+     * langsung (bukan dihitung dari urutan FU) begitu GS klik tombol
+     * "Red Zone" manual (lihat buatRedZoneManual()), independen dari sudah
+     * FU berapa. Dua-duanya (ini dan STATUS_PEMICU_RED_ZONE) sama-sama
+     * bikin mitraIdsSedangRedZone() nganggep mitra itu "sedang Red Zone".
      */
-    public static function statusUntukFollowupBaru(int $mitraId): string
+    public const STATUS_RED_ZONE_MANUAL = 'Red Zone';
+
+    /**
+     * Status eskalasi follow-up buat mitra ini SETELAH baris baru ini
+     * dicatat, DI TAHAP INI — all-time per tahap, gak reset bulanan:
+     * follow-up ke-1 "FU 1", ke-2 "FU 2", ke-3 dan seterusnya "FU 3" (yang
+     * otomatis bikin mitra ini masuk status Red Zone, lihat
+     * mitraIdsSedangRedZone()). KECUALI mitra ini sudah pernah "lulus" dari
+     * Red Zone di tahap ini (belanja lagi sesudahnya) — follow-up SESUDAH
+     * titik lulus itu dihitung dari 1 lagi (siklus baru).
+     */
+    public static function statusUntukFollowupBaru(int $mitraId, string $tahap): string
     {
-        $n = self::hitungFollowupSiklusBerjalan($mitraId) + 1;
+        $n = self::hitungFollowupSiklusBerjalan($mitraId, $tahap) + 1;
 
         return match (true) {
             $n === 1 => 'FU 1',
@@ -62,14 +90,38 @@ class DevelopmentFollowupLog extends Model
     }
 
     /**
-     * Jumlah follow-up di siklus eskalasi yang BERJALAN SEKARANG. Default-nya
-     * all-time (semua baris), TAPI kalau mitra ini pernah kena Red Zone dan
+     * Bikin 1 baris log Red Zone MANUAL (tombol, bukan hitungan FU) —
+     * dipicu GS yang udah yakin duluan mitra gak mau diprofiling/lanjut,
+     * gak perlu nunggu FU3. Wajib ada bukti_chat (sudah divalidasi &
+     * disimpan ke storage oleh controller sebelum method ini dipanggil).
+     */
+    public static function buatRedZoneManual(int $mitraId, string $tahap, int $userId, string $buktiChatPath, ?string $catatan): self
+    {
+        $tanggal = now();
+
+        return self::create([
+            'tanggal_fu' => $tanggal,
+            'minggu' => WeekPeriod::resolveWeek($tanggal),
+            'mitra_id' => $mitraId,
+            'tahap' => $tahap,
+            'user_id' => $userId,
+            'status_followup' => self::STATUS_RED_ZONE_MANUAL,
+            'bukti_chat' => $buktiChatPath,
+            'catatan' => $catatan,
+        ]);
+    }
+
+    /**
+     * Jumlah follow-up di siklus eskalasi yang BERJALAN SEKARANG, DI TAHAP
+     * INI. Default-nya all-time (semua baris tahap ini), TAPI kalau mitra
+     * ini pernah kena Red Zone (otomatis maupun manual) di tahap ini dan
      * sesudahnya belanja lagi (titik "lulus" terakhir), follow-up SEBELUM
      * titik itu gak dihitung lagi — siklusnya restart dari 0.
      */
-    private static function hitungFollowupSiklusBerjalan(int $mitraId): int
+    private static function hitungFollowupSiklusBerjalan(int $mitraId, string $tahap): int
     {
-        $logs = self::where('mitra_id', $mitraId)->orderBy('tanggal_fu')->orderBy('id')->get(['tanggal_fu', 'status_followup']);
+        $logs = self::where('mitra_id', $mitraId)->where('tahap', $tahap)
+            ->orderBy('tanggal_fu')->orderBy('id')->get(['tanggal_fu', 'status_followup']);
 
         if ($logs->isEmpty()) {
             return 0;
@@ -77,7 +129,7 @@ class DevelopmentFollowupLog extends Model
 
         $titikLulusTerakhir = null;
         foreach ($logs as $log) {
-            if ($log->status_followup === self::STATUS_PEMICU_RED_ZONE && self::sudahBelanjaSetelah($mitraId, $log->tanggal_fu)) {
+            if (self::adalahPemicuRedZone($log->status_followup) && self::sudahBelanjaSetelah($mitraId, $log->tanggal_fu)) {
                 $titikLulusTerakhir = $log->tanggal_fu;
             }
         }
@@ -89,6 +141,11 @@ class DevelopmentFollowupLog extends Model
         return $logs->filter(fn ($l) => $l->tanggal_fu->gt($titikLulusTerakhir))->count();
     }
 
+    private static function adalahPemicuRedZone(string $status): bool
+    {
+        return in_array($status, [self::STATUS_PEMICU_RED_ZONE, self::STATUS_RED_ZONE_MANUAL], true);
+    }
+
     private static function sudahBelanjaSetelah(int $mitraId, Carbon $tanggal): bool
     {
         return DB::table('orders')
@@ -98,34 +155,35 @@ class DevelopmentFollowupLog extends Model
     }
 
     /**
-     * Follow-up TERAKHIR per mitra (cuma yang statusnya "FU 3", si pemicu
-     * Red Zone) — basis buat mitraIdsSedangRedZone()/partisiRedZoneBelanja()
-     * di bawah.
+     * Follow-up TERAKHIR per mitra DI TAHAP INI (cuma yang statusnya
+     * pemicu Red Zone — "FU 3" otomatis ATAU "Red Zone" manual) — basis
+     * buat mitraIdsSedangRedZone()/partisiRedZoneBelanja() di bawah.
      *
      * @return \Illuminate\Support\Collection<int, self> mitra_id => log terakhir
      */
-    private static function redZoneMitraTerakhir(): \Illuminate\Support\Collection
+    private static function redZoneMitraTerakhir(string $tahap): Collection
     {
-        return self::orderBy('tanggal_fu')->orderBy('id')
+        return self::where('tahap', $tahap)
+            ->orderBy('tanggal_fu')->orderBy('id')
             ->get(['mitra_id', 'tanggal_fu', 'status_followup'])
             ->groupBy('mitra_id')
             ->map(fn ($logs) => $logs->last())
-            ->filter(fn ($log) => $log->status_followup === self::STATUS_PEMICU_RED_ZONE);
+            ->filter(fn ($log) => self::adalahPemicuRedZone($log->status_followup));
     }
 
     /**
-     * Pisahkan mitra yang follow-up terakhirnya Red Zone jadi 2: yang
-     * BELUM belanja lagi (masih Red Zone, dikecualikan dari pencarian
-     * mitra di form Catat Follow Up) dan yang SUDAH belanja lagi (lulus,
-     * balik ke pencarian + muncul di notifikasi). $latestResolvedAt =
-     * tanggal order ter-baru di antara yang "lulus", dipakai notifikasi
-     * buat nentuin unread/gak.
+     * Pisahkan mitra yang follow-up terakhirnya (di tahap ini) Red Zone
+     * jadi 2: yang BELUM belanja lagi (masih Red Zone, dikecualikan dari
+     * follow-up baru) dan yang SUDAH belanja lagi (lulus, balik ke
+     * pencarian + muncul di notifikasi). $latestResolvedAt = tanggal order
+     * ter-baru di antara yang "lulus", dipakai notifikasi buat nentuin
+     * unread/gak.
      *
      * @return array{belum: \Illuminate\Support\Collection<int,int>, sudah: \Illuminate\Support\Collection<int,int>, latestResolvedAt: ?Carbon}
      */
-    public static function partisiRedZoneBelanja(): array
+    public static function partisiRedZoneBelanja(string $tahap): array
     {
-        $redZoneMitra = self::redZoneMitraTerakhir();
+        $redZoneMitra = self::redZoneMitraTerakhir($tahap);
 
         if ($redZoneMitra->isEmpty()) {
             return ['belum' => collect(), 'sudah' => collect(), 'latestResolvedAt' => null];
@@ -160,12 +218,36 @@ class DevelopmentFollowupLog extends Model
     }
 
     /**
-     * Mitra yang SEKARANG masih Red Zone (follow-up terakhirnya Red Zone,
+     * Mitra yang SEKARANG masih Red Zone DI TAHAP INI (follow-up
+     * terakhirnya di tahap itu Red Zone -- otomatis FU3 atau manual --
      * belum belanja lagi) — dipakai buat ngecualikan dari pencarian mitra
-     * di form Catat Follow Up BARU (DevelopmentFollowupLogController).
+     * follow-up BARU, dan (khusus tahap Profiling) dari daftar menu Follow
+     * Up Development sama sekali.
      */
-    public static function mitraIdsSedangRedZone(): \Illuminate\Support\Collection
+    public static function mitraIdsSedangRedZone(string $tahap): Collection
     {
-        return self::partisiRedZoneBelanja()['belum'];
+        return self::partisiRedZoneBelanja($tahap)['belum'];
+    }
+
+    /**
+     * Histori log + status sedang-Red-Zone buat sekumpulan mitra DI TAHAP
+     * INI — satu tempat yang dipakai bareng oleh controller-controller
+     * yang nampilin chip FU (DevelopmentFollowupLogController,
+     * SetUpLmsController, StandInLineController), biar gak duplikat query.
+     *
+     * @param  Collection<int,int>  $mitraIds
+     * @return array{logsByMitra: Collection, sedangRedZone: Collection}
+     */
+    public static function historiDanRedZone(Collection $mitraIds, string $tahap): array
+    {
+        $logsByMitra = self::whereIn('mitra_id', $mitraIds)->where('tahap', $tahap)
+            ->orderBy('tanggal_fu')->orderBy('id')
+            ->get()
+            ->groupBy('mitra_id');
+
+        return [
+            'logsByMitra' => $logsByMitra,
+            'sedangRedZone' => self::mitraIdsSedangRedZone($tahap),
+        ];
     }
 }

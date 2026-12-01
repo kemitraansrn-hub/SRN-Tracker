@@ -41,7 +41,7 @@
             <label>Status FU</label>
             <select class="select-pill" name="status_fu" onchange="this.form.submit()">
                 <option value="">Semua</option>
-                @foreach (['Belum FU', 'FU 1', 'FU 2', 'FU 3', 'Red Zone'] as $status)
+                @foreach (['Belum FU', 'FU 1', 'FU 2', 'FU 3'] as $status)
                     <option value="{{ $status }}" {{ $statusFu === $status ? 'selected' : '' }}>{{ $status }}</option>
                 @endforeach
             </select>
@@ -72,21 +72,17 @@
                             <td style="max-width:280px;">
                                 <div style="display:flex; gap:4px; flex-wrap:nowrap; overflow-x:auto; padding-bottom:2px;">
                                     @forelse ($r->logs as $log)
-                                        <button type="button" class="chip chip-neutral" style="cursor:pointer; flex-shrink:0; white-space:nowrap;" title="Lihat kendala" onclick="openDetailFu('{{ $log->status_followup }}', '{{ $log->tanggal_fu->format('d/m/Y') }}', @js($log->alasan_kendala ?? ''), @js($log->catatan ?? ''), '{{ route('growth-specialist.followup.edit', $log) }}', '{{ route('growth-specialist.followup.destroy', $log) }}')">{{ $log->status_followup }}</button>
+                                        <button type="button" class="chip {{ $log->status_followup === 'Red Zone' ? 'chip-critical' : 'chip-neutral' }}" style="cursor:pointer; flex-shrink:0; white-space:nowrap;" title="Lihat kendala" onclick="openDetailFu('{{ $log->status_followup }}', '{{ $log->tanggal_fu->format('d/m/Y') }}', @js($log->alasan_kendala ?? ''), @js($log->catatan ?? ''), '{{ route('growth-specialist.followup.edit', $log) }}', '{{ route('growth-specialist.followup.destroy', $log) }}')">{{ $log->status_followup }}</button>
                                     @empty
                                         <span class="chip chip-neutral" style="flex-shrink:0; white-space:nowrap;">Belum FU</span>
                                     @endforelse
-                                    @if ($r->sedangRedZone)
-                                        <span class="chip chip-critical" style="flex-shrink:0; white-space:nowrap;" title="Belum bisa di-follow-up lagi sampai belanja">Red Zone</span>
-                                    @endif
                                 </div>
                             </td>
                             <td style="white-space:nowrap;">
-                                @if ($r->sedangRedZone)
-                                    <span style="font-size:11px; color:var(--ink-faint);">—</span>
-                                @else
-                                    <button type="button" class="btn btn-primary" style="width:auto; font-size:11.5px; padding:5px 10px;" onclick="openCatatFuModal({{ $m->id }}, @js($m->nama))">Catat Follow Up</button>
-                                @endif
+                                <div style="display:flex; gap:6px; flex-wrap:nowrap; align-items:center;">
+                                    <button type="button" class="btn btn-primary" style="width:auto; font-size:11.5px; padding:5px 10px; white-space:nowrap;" onclick="openCatatFuModal({{ $m->id }}, @js($m->nama))">Catat Follow Up</button>
+                                    <button type="button" class="btn btn-danger" style="width:auto; font-size:11.5px; padding:5px 10px; white-space:nowrap;" onclick="openRedZoneModal({{ $m->id }}, @js($m->nama))">Red Zone</button>
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -140,6 +136,30 @@
         </div>
     </div>
 
+    <div class="modal-overlay" id="modal-red-zone" style="display:none;">
+        <div class="modal-box">
+            <div class="modal-title" id="red-zone-title">Pindahkan ke Red Zone</div>
+            <div class="card-hint" style="margin-bottom:12px;">Mitra ini udah dicoba di-follow-up tapi beneran gak mau lanjut diprofiling? Upload bukti chat-nya dulu (screenshot percakapan) sebelum dipindahkan ke Red Zone.</div>
+            <form method="POST" action="{{ route('growth-specialist.followup.red-zone.store') }}" enctype="multipart/form-data">
+                @csrf
+                <input type="hidden" name="mitra_id" id="red-zone-mitra-id">
+                <input type="hidden" name="tahap" value="profiling">
+                <div class="field">
+                    <label>Bukti Chat (wajib) — gambar atau PDF</label>
+                    <input type="file" name="bukti_chat" accept=".jpg,.jpeg,.png,.pdf" required>
+                </div>
+                <div class="field">
+                    <label>Catatan (opsional)</label>
+                    <textarea name="catatan" rows="3" style="resize:vertical;" placeholder="Alasan singkat kenapa mitra ini di-Red-Zone-kan..."></textarea>
+                </div>
+                <div class="modal-actions" style="margin-top:16px; display:flex; gap:8px; justify-content:flex-end;">
+                    <button type="button" class="btn" style="width:auto;" onclick="closeRedZoneModal()">Batal</button>
+                    <button type="submit" class="btn btn-danger" style="width:auto;">Pindahkan ke Red Zone</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div class="modal-overlay" id="modal-detail-fu" style="display:none;">
         <div class="modal-box">
             <div class="modal-title" id="detail-fu-title">Follow-up</div>
@@ -171,6 +191,14 @@
         }
         function closeCatatFuModal() {
             document.getElementById('modal-catat-fu').style.display = 'none';
+        }
+        function openRedZoneModal(mitraId, nama) {
+            document.getElementById('red-zone-mitra-id').value = mitraId;
+            document.getElementById('red-zone-title').textContent = 'Pindahkan ke Red Zone — ' + nama;
+            document.getElementById('modal-red-zone').style.display = 'flex';
+        }
+        function closeRedZoneModal() {
+            document.getElementById('modal-red-zone').style.display = 'none';
         }
         function openDetailFu(status, tanggal, alasan, catatan, editUrl, destroyUrl) {
             document.getElementById('detail-fu-title').textContent = 'Follow-up ' + tanggal + ' — ' + status;

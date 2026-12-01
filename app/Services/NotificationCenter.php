@@ -58,7 +58,7 @@ class NotificationCenter
         }
 
         if ($user->isGrowthSpecialist() || $user->canViewAll()) {
-            $partisi = DevelopmentFollowupLog::partisiRedZoneBelanja();
+            $partisi = DevelopmentFollowupLog::partisiRedZoneBelanja(DevelopmentFollowupLog::TAHAP_PROFILING);
             $items[] = self::buildItem(
                 'development_followup_redzone_resolved',
                 'Mitra Red Zone sudah belanja lagi',

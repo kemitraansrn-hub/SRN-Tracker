@@ -286,10 +286,6 @@
                             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l4 2-4 2z" stroke-linejoin="round"/><path d="M8 21h8" stroke-linecap="round"/></svg>
                             <span class="nav-label">Set Up LMS</span>
                         </a>
-                        <a href="{{ route('growth-specialist.set-up-lms.issue') }}" class="nav-item {{ request()->routeIs('growth-specialist.set-up-lms.issue*') ? 'active' : '' }}" title="Issue" style="padding-left:18px;">
-                            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5" stroke-linecap="round"/><circle cx="12" cy="16" r="0.5" fill="currentColor"/></svg>
-                            <span class="nav-label">Issue</span>
-                        </a>
                         <a href="{{ route('growth-specialist.komit-tracker') }}" class="nav-item {{ request()->routeIs('growth-specialist.komit-tracker*') ? 'active' : '' }}" title="Komit Tracker" style="padding-left:18px;">
                             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
                             <span class="nav-label">Komit Tracker</span>
@@ -298,9 +294,17 @@
                             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 17 9 11 13 15 21 7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="15 7 21 7 21 13" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             <span class="nav-label">Tracking Performance</span>
                         </a>
+                        <a href="{{ route('growth-specialist.red-zone') }}" class="nav-item {{ request()->routeIs('growth-specialist.red-zone') ? 'active' : '' }}" title="Red Zone" style="padding-left:18px;">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" stroke-linejoin="round"/><line x1="12" y1="9" x2="12" y2="13" stroke-linecap="round"/><line x1="12" y1="17" x2="12.01" y2="17" stroke-linecap="round"/></svg>
+                            <span class="nav-label">Red Zone</span>
+                        </a>
                         <a href="{{ route('one-on-one.index') }}" class="nav-item {{ request()->routeIs('one-on-one.*') ? 'active' : '' }}" title="1 on 1" style="padding-left:18px;">
                             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                             <span class="nav-label">1 on 1</span>
+                        </a>
+                        <a href="{{ route('growth-specialist.set-up-lms.issue') }}" class="nav-item {{ request()->routeIs('growth-specialist.set-up-lms.issue*') ? 'active' : '' }}" title="Issue" style="padding-left:18px;">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5" stroke-linecap="round"/><circle cx="12" cy="16" r="0.5" fill="currentColor"/></svg>
+                            <span class="nav-label">Issue</span>
                         </a>
                         <div class="nav-group-label" style="padding-left:18px;">Pareto &amp; RTP</div>
                         <a href="{{ route('data-development.index') }}" class="nav-item {{ request()->routeIs('data-development.*') ? 'active' : '' }}" title="Data Development" style="padding-left:18px;">
@@ -500,10 +504,6 @@
                         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l4 2-4 2z" stroke-linejoin="round"/><path d="M8 21h8" stroke-linecap="round"/></svg>
                         <span class="nav-label">Set Up LMS</span>
                     </a>
-                    <a href="{{ route('growth-specialist.set-up-lms.issue') }}" class="nav-item {{ request()->routeIs('growth-specialist.set-up-lms.issue*') ? 'active' : '' }}" title="Issue" style="padding-left:18px;">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5" stroke-linecap="round"/><circle cx="12" cy="16" r="0.5" fill="currentColor"/></svg>
-                        <span class="nav-label">Issue</span>
-                    </a>
                     <a href="{{ route('growth-specialist.komit-tracker') }}" class="nav-item {{ request()->routeIs('growth-specialist.komit-tracker*') ? 'active' : '' }}" title="Komit Tracker" style="padding-left:18px;">
                         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
                         <span class="nav-label">Komit Tracker</span>
@@ -512,9 +512,17 @@
                         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 17 9 11 13 15 21 7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="15 7 21 7 21 13" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         <span class="nav-label">Tracking Performance</span>
                     </a>
+                    <a href="{{ route('growth-specialist.red-zone') }}" class="nav-item {{ request()->routeIs('growth-specialist.red-zone') ? 'active' : '' }}" title="Red Zone" style="padding-left:18px;">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" stroke-linejoin="round"/><line x1="12" y1="9" x2="12" y2="13" stroke-linecap="round"/><line x1="12" y1="17" x2="12.01" y2="17" stroke-linecap="round"/></svg>
+                        <span class="nav-label">Red Zone</span>
+                    </a>
                     <a href="{{ route('one-on-one.index') }}" class="nav-item {{ request()->routeIs('one-on-one.*') ? 'active' : '' }}" title="1 on 1" style="padding-left:18px;">
                         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                         <span class="nav-label">1 on 1</span>
+                    </a>
+                    <a href="{{ route('growth-specialist.set-up-lms.issue') }}" class="nav-item {{ request()->routeIs('growth-specialist.set-up-lms.issue*') ? 'active' : '' }}" title="Issue" style="padding-left:18px;">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5" stroke-linecap="round"/><circle cx="12" cy="16" r="0.5" fill="currentColor"/></svg>
+                        <span class="nav-label">Issue</span>
                     </a>
                     <div class="nav-group-label" style="padding-left:18px;">Pareto &amp; RTP</div>
                     <a href="{{ route('data-development.index') }}" class="nav-item {{ request()->routeIs('data-development.*') ? 'active' : '' }}" title="Data Development" style="padding-left:18px;">

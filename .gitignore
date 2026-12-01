@@ -34,3 +34,6 @@ Thumbs.db
 /powerbi/**/.pbi/localSettings.json
 /powerbi/**/.pbi/cache.abf
 /powerbi/*.pbix
+
+# Rekap kerja Target Bulanan (bukan bagian aplikasi, gak perlu ke GitHub)
+/weekly-plan-rekap/
