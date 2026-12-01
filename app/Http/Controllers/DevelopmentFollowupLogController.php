@@ -266,6 +266,35 @@ class DevelopmentFollowupLogController extends Controller
         return back()->with('status', $mitra->nama.' dipindahkan ke Red Zone.');
     }
 
+    /**
+     * Tombol "Reset FU" (2026-12-02, khusus Set Up LMS) — jatah follow-up
+     * itu PER LANGKAH LMS (3x), begitu mitra pindah ke langkah berikutnya,
+     * GS klik ini biar hitungan FU-nya mulai dari 1 lagi (histori
+     * follow-up sebelumnya TETAP tersimpan, lihat
+     * DevelopmentFollowupLog::buatResetManual()). Efek samping yang
+     * disengaja: kalau mitra ini lagi Red Zone otomatis, reset ini
+     * sekalian ngeluarin dia dari Red Zone (lihat catatan di
+     * STATUS_RESET_MANUAL).
+     */
+    public function storeReset(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        $data = $request->validate([
+            'mitra_id' => ['required', 'exists:mitra,id'],
+            'tahap' => ['required', 'in:'.implode(',', array_keys(DevelopmentFollowupLog::TAHAP_LABEL))],
+            'catatan' => ['nullable', 'string'],
+        ]);
+
+        // Sama kayak storeRedZone() -- scopedMitra() cuma superset check
+        // (mitra ada & aktif), belum ada roster presisi per tahap di sini.
+        $mitra = $this->scopedMitra($user)->findOrFail($data['mitra_id']);
+
+        DevelopmentFollowupLog::buatResetManual($mitra->id, $data['tahap'], $user->id, $data['catatan'] ?? null);
+
+        return back()->with('status', 'Hitungan Follow Up '.$mitra->nama.' direset ke FU 1.');
+    }
+
     public function edit(Request $request, DevelopmentFollowupLog $followupLog): View
     {
         return view('development-followup.form', [

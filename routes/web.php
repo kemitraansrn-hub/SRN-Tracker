@@ -439,6 +439,7 @@ Route::middleware(['auth', \App\Http\Middleware\RestrictFinanceAccess::class])->
             Route::get('/export', [\App\Http\Controllers\DevelopmentFollowupLogController::class, 'export'])->name('export');
             Route::post('/', [\App\Http\Controllers\DevelopmentFollowupLogController::class, 'store'])->name('store');
             Route::post('/red-zone', [\App\Http\Controllers\DevelopmentFollowupLogController::class, 'storeRedZone'])->name('red-zone.store');
+            Route::post('/reset', [\App\Http\Controllers\DevelopmentFollowupLogController::class, 'storeReset'])->name('reset.store');
             Route::get('/{followupLog}/edit', [\App\Http\Controllers\DevelopmentFollowupLogController::class, 'edit'])->name('edit');
             Route::put('/{followupLog}', [\App\Http\Controllers\DevelopmentFollowupLogController::class, 'update'])->name('update');
             Route::delete('/{followupLog}', [\App\Http\Controllers\DevelopmentFollowupLogController::class, 'destroy'])->name('destroy');

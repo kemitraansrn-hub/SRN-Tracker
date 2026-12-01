@@ -270,6 +270,12 @@
                                             <button type="button" class="btn btn-primary" style="width:auto; font-size:11.5px; padding:5px 10px;" onclick="openLmsFuModal({{ $r->mitra->id }}, @js($r->mitra->nama))">Catat Follow Up</button>
                                             <button type="button" class="btn btn-danger" style="width:auto; font-size:11.5px; padding:5px 10px;" onclick="openLmsRedZoneModal({{ $r->mitra->id }}, @js($r->mitra->nama))">Red Zone</button>
                                         @endunless
+                                        <form method="POST" action="{{ route('growth-specialist.followup.reset.store') }}" onsubmit="return confirm('Reset hitungan Follow Up {{ addslashes($r->mitra->nama) }} ke FU 1 lagi (misal karena pindah langkah LMS)? Histori follow-up sebelumnya tetap tersimpan.');">
+                                            @csrf
+                                            <input type="hidden" name="mitra_id" value="{{ $r->mitra->id }}">
+                                            <input type="hidden" name="tahap" value="set_up_lms">
+                                            <button type="submit" class="btn" style="width:auto; font-size:11.5px; padding:5px 10px;" title="Jatah follow-up itu per langkah LMS (3x) -- klik ini begitu mitra pindah langkah">Reset FU</button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>

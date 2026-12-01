@@ -70,13 +70,28 @@ class DevelopmentFollowupLog extends Model
     public const STATUS_RED_ZONE_MANUAL = 'Red Zone';
 
     /**
+     * Penanda RESET manual (2026-12-02, khusus dipakai tombol "Reset FU" di
+     * Set Up LMS) — BUKAN follow-up beneran, cuma penanda batas siklus.
+     * Jatah follow-up itu PER LANGKAH LMS (3x), begitu mitra pindah
+     * langkah, GS klik "Reset FU" supaya hitungan FU-nya mulai dari 1 lagi
+     * buat langkah barunya (histori follow-up sebelumnya TETAP tersimpan,
+     * cuma gak ikut dihitung lagi — lihat hitungFollowupSiklusBerjalan()).
+     * Efek samping yang disengaja: kalau mitra lagi Red Zone (otomatis
+     * FU3) terus di-reset, dia otomatis KELUAR dari Red Zone juga — karena
+     * mitraIdsSedangRedZone() cuma lihat status log TERAKHIR, dan baris
+     * Reset ini bukan status pemicu Red Zone (lihat adalahPemicuRedZone()).
+     */
+    public const STATUS_RESET_MANUAL = 'Reset';
+
+    /**
      * Status eskalasi follow-up buat mitra ini SETELAH baris baru ini
      * dicatat, DI TAHAP INI — all-time per tahap, gak reset bulanan:
      * follow-up ke-1 "FU 1", ke-2 "FU 2", ke-3 dan seterusnya "FU 3" (yang
      * otomatis bikin mitra ini masuk status Red Zone, lihat
      * mitraIdsSedangRedZone()). KECUALI mitra ini sudah pernah "lulus" dari
-     * Red Zone di tahap ini (belanja lagi sesudahnya) — follow-up SESUDAH
-     * titik lulus itu dihitung dari 1 lagi (siklus baru).
+     * Red Zone di tahap ini (belanja lagi sesudahnya) ATAU di-reset manual
+     * (tombol "Reset FU") — follow-up SESUDAH titik itu dihitung dari 1
+     * lagi (siklus baru).
      */
     public static function statusUntukFollowupBaru(int $mitraId, string $tahap): string
     {
@@ -113,10 +128,13 @@ class DevelopmentFollowupLog extends Model
 
     /**
      * Jumlah follow-up di siklus eskalasi yang BERJALAN SEKARANG, DI TAHAP
-     * INI. Default-nya all-time (semua baris tahap ini), TAPI kalau mitra
-     * ini pernah kena Red Zone (otomatis maupun manual) di tahap ini dan
-     * sesudahnya belanja lagi (titik "lulus" terakhir), follow-up SEBELUM
-     * titik itu gak dihitung lagi — siklusnya restart dari 0.
+     * INI. Default-nya all-time (semua baris tahap ini), TAPI restart dari
+     * 0 kalau ada titik batas siklus: mitra ini pernah kena Red Zone
+     * (otomatis maupun manual) di tahap ini dan sesudahnya belanja lagi
+     * ("lulus"), ATAU ada baris Reset manual (tombol "Reset FU" Set Up
+     * LMS, 2026-12-02) — follow-up SEBELUM titik batas TERAKHIR (mana pun
+     * yang paling baru) gak dihitung lagi. Baris Reset sendiri BUKAN
+     * follow-up beneran, gak ikut dihitung.
      */
     private static function hitungFollowupSiklusBerjalan(int $mitraId, string $tahap): int
     {
@@ -127,18 +145,43 @@ class DevelopmentFollowupLog extends Model
             return 0;
         }
 
-        $titikLulusTerakhir = null;
+        $titikBatasTerakhir = null;
         foreach ($logs as $log) {
-            if (self::adalahPemicuRedZone($log->status_followup) && self::sudahBelanjaSetelah($mitraId, $log->tanggal_fu)) {
-                $titikLulusTerakhir = $log->tanggal_fu;
+            $iniTitikBatas = $log->status_followup === self::STATUS_RESET_MANUAL
+                || (self::adalahPemicuRedZone($log->status_followup) && self::sudahBelanjaSetelah($mitraId, $log->tanggal_fu));
+
+            if ($iniTitikBatas) {
+                $titikBatasTerakhir = $log->tanggal_fu;
             }
         }
 
-        if ($titikLulusTerakhir === null) {
-            return $logs->count();
-        }
+        $logsSetelahBatas = $titikBatasTerakhir === null
+            ? $logs
+            : $logs->filter(fn ($l) => $l->tanggal_fu->gt($titikBatasTerakhir));
 
-        return $logs->filter(fn ($l) => $l->tanggal_fu->gt($titikLulusTerakhir))->count();
+        return $logsSetelahBatas->where('status_followup', '!=', self::STATUS_RESET_MANUAL)->count();
+    }
+
+    /**
+     * Bikin 1 baris penanda Reset manual (tombol "Reset FU" Set Up LMS) --
+     * dipakai GS begitu mitra pindah ke langkah LMS berikutnya, biar jatah
+     * follow-up (3x per langkah) mulai dari 1 lagi. Histori follow-up
+     * SEBELUM reset ini TETAP tersimpan (gak dihapus), cuma gak ikut
+     * dihitung lagi di siklus berjalan berikutnya.
+     */
+    public static function buatResetManual(int $mitraId, string $tahap, int $userId, ?string $catatan): self
+    {
+        $tanggal = now();
+
+        return self::create([
+            'tanggal_fu' => $tanggal,
+            'minggu' => WeekPeriod::resolveWeek($tanggal),
+            'mitra_id' => $mitraId,
+            'tahap' => $tahap,
+            'user_id' => $userId,
+            'status_followup' => self::STATUS_RESET_MANUAL,
+            'catatan' => $catatan,
+        ]);
     }
 
     private static function adalahPemicuRedZone(string $status): bool
