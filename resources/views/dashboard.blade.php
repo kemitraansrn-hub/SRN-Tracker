@@ -948,7 +948,11 @@
             @php $funnelTotal = $gs['funnelStages'][0]['count'] ?: 1; @endphp
             <div style="display:flex; flex-direction:column;">
                 @foreach ($gs['funnelStages'] as $i => $stage)
-                    @php $pctOfTotal = round($stage['count'] / $funnelTotal * 100, 1); @endphp
+                    @php
+                        $pctOfTotal = round($stage['count'] / $funnelTotal * 100, 1);
+                        $prevCount = $i > 0 ? $gs['funnelStages'][$i - 1]['count'] : $stage['count'];
+                        $pctOfPrev = round($stage['count'] / ($prevCount ?: 1) * 100, 1);
+                    @endphp
                     <div style="display:flex; align-items:center; gap:12px;">
                         <div style="width:170px; flex-shrink:0; font-size:12px; color:var(--ink-muted); text-align:right;">{{ $stage['label'] }}</div>
                         <a href="{{ $stage['done_url'] }}" style="flex:1; min-width:0; text-decoration:none;" title="Lihat sudah {{ $stage['label'] }}">
@@ -958,7 +962,7 @@
                                 </div>
                             </div>
                         </a>
-                        <div style="width:150px; flex-shrink:0; font-size:11.5px; color:var(--ink-muted);">{{ $pctOfTotal }}% dari total</div>
+                        <div style="width:150px; flex-shrink:0; font-size:11.5px; color:var(--ink-muted);">{{ $pctOfPrev }}% dari {{ $i > 0 ? 'tahap atas' : 'total' }}</div>
                     </div>
                     <div style="margin:4px 0 12px 182px; font-size:11.5px; display:flex; gap:14px;">
                         <a href="{{ $stage['done_url'] }}" style="color:var(--good); text-decoration:underline;">Lihat sudah</a>
