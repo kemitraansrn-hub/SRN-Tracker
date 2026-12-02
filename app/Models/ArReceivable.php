@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['order_id', 'total_transaksi', 'tanggal_kirim', 'jumlah_ar', 'tanggal_input', 'jatuh_tempo_hari', 'tanggal_jatuh_tempo', 'created_by'])]
+#[Fillable(['order_id', 'total_transaksi', 'tanggal_kirim', 'jumlah_ar', 'tanggal_input', 'jatuh_tempo_hari', 'tambahan_tempo_hari', 'tanggal_jatuh_tempo', 'created_by'])]
 class ArReceivable extends Model
 {
     protected function casts(): array

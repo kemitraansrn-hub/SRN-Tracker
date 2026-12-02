@@ -147,10 +147,10 @@ class ArController extends Controller
         // sisa, jatuh tempo, status.
         $sheetAr = $spreadsheet->createSheet();
         $sheetAr->setTitle('Piutang');
-        $headersAr = ['Kode Mitra', 'Nama Mitra', 'KAE', 'No Order', 'Tanggal Order', 'Tanggal Kirim', 'Total Transaksi', 'Jumlah AR', 'Total Dibayar', 'Sisa AR', 'Tanggal Input', 'Termin (hari)', 'Tanggal Jatuh Tempo', 'Status', 'Hari Terlambat', 'Jumlah Cicilan'];
+        $headersAr = ['Kode Mitra', 'Nama Mitra', 'KAE', 'No Order', 'Tanggal Order', 'Tanggal Kirim', 'Total Transaksi', 'Jumlah AR', 'Total Dibayar', 'Sisa AR', 'Tanggal Input', 'Termin (hari)', 'Tambahan Tempo (hari)', 'Tanggal Jatuh Tempo', 'Status', 'Hari Terlambat', 'Jumlah Cicilan'];
         $sheetAr->fromArray($headersAr, null, 'A1', true);
-        $sheetAr->getStyle('A1:P1')->getFont()->setBold(true);
-        $sheetAr->getStyle('A1:P1')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('EBE5EF');
+        $sheetAr->getStyle('A1:Q1')->getFont()->setBold(true);
+        $sheetAr->getStyle('A1:Q1')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('EBE5EF');
 
         $r = 2;
         foreach ($arList as $ar) {
@@ -168,6 +168,7 @@ class ArController extends Controller
                 $ar->sisa_ar,
                 $ar->tanggal_input->format('d/m/Y'),
                 (int) $ar->jatuh_tempo_hari,
+                $ar->tambahan_tempo_hari ? (int) $ar->tambahan_tempo_hari : '-',
                 $ar->tanggal_jatuh_tempo->format('d/m/Y'),
                 $statusLabel($ar),
                 $ar->hari_terlambat,
@@ -176,7 +177,7 @@ class ArController extends Controller
             $sheetAr->setCellValueExplicit('D'.$r, $ar->order->no_order, DataType::TYPE_STRING);
             $r++;
         }
-        foreach (range('A', 'P') as $col) {
+        foreach (range('A', 'Q') as $col) {
             $sheetAr->getColumnDimension($col)->setAutoSize(true);
         }
 
@@ -226,11 +227,18 @@ class ArController extends Controller
             'tanggal_kirim' => ['required', 'date'],
             'jumlah_ar' => ['required', 'integer', 'min:1'],
             'jatuh_tempo_hari' => ['required', 'in:14,30'],
+            'tambahan_tempo_hari' => ['nullable', 'in:7,14,30'],
         ]);
+
+        // Opsi "Tidak ada" di select kirim string kosong '', bukan null --
+        // ternormalisasi di sini biar gak nyoba insert '' ke kolom integer.
+        $data['tambahan_tempo_hari'] = $data['tambahan_tempo_hari'] ?: null;
 
         if (ArReceivable::where('order_id', $data['order_id'])->exists()) {
             return back()->withErrors(['order_id' => 'Order ini sudah punya data AR.']);
         }
+
+        $totalTempoHari = (int) $data['jatuh_tempo_hari'] + (int) $data['tambahan_tempo_hari'];
 
         ArReceivable::create([
             'order_id' => $data['order_id'],
@@ -239,7 +247,8 @@ class ArController extends Controller
             'jumlah_ar' => $data['jumlah_ar'],
             'tanggal_input' => now()->toDateString(),
             'jatuh_tempo_hari' => $data['jatuh_tempo_hari'],
-            'tanggal_jatuh_tempo' => Carbon::parse($data['tanggal_kirim'])->addDays((int) $data['jatuh_tempo_hari'])->toDateString(),
+            'tambahan_tempo_hari' => $data['tambahan_tempo_hari'],
+            'tanggal_jatuh_tempo' => Carbon::parse($data['tanggal_kirim'])->addDays($totalTempoHari)->toDateString(),
             'created_by' => $request->user()->id,
         ]);
 
@@ -256,16 +265,21 @@ class ArController extends Controller
             'tanggal_kirim' => ['required', 'date'],
             'jumlah_ar' => ['required', 'integer', 'min:'.max(1, $sudahDibayar)],
             'jatuh_tempo_hari' => ['required', 'in:14,30'],
+            'tambahan_tempo_hari' => ['nullable', 'in:7,14,30'],
         ], [
             'jumlah_ar.min' => 'Jumlah AR tidak boleh kurang dari total yang sudah dibayar (Rp'.number_format($sudahDibayar, 0, ',', '.').').',
         ]);
+
+        $data['tambahan_tempo_hari'] = $data['tambahan_tempo_hari'] ?: null;
+        $totalTempoHari = (int) $data['jatuh_tempo_hari'] + (int) $data['tambahan_tempo_hari'];
 
         $arReceivable->update([
             'total_transaksi' => $data['total_transaksi'],
             'tanggal_kirim' => $data['tanggal_kirim'],
             'jumlah_ar' => $data['jumlah_ar'],
             'jatuh_tempo_hari' => $data['jatuh_tempo_hari'],
-            'tanggal_jatuh_tempo' => Carbon::parse($data['tanggal_kirim'])->addDays((int) $data['jatuh_tempo_hari'])->toDateString(),
+            'tambahan_tempo_hari' => $data['tambahan_tempo_hari'],
+            'tanggal_jatuh_tempo' => Carbon::parse($data['tanggal_kirim'])->addDays($totalTempoHari)->toDateString(),
         ]);
 
         return redirect()->route('ar.index')->with('status', 'Data AR berhasil diperbarui.');

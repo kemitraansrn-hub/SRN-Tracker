@@ -145,6 +145,15 @@
                                                     <option value="30">30 hari</option>
                                                 </select>
                                             </div>
+                                            <div class="field" style="margin-bottom:0;">
+                                                <label>Tambahan Tempo</label>
+                                                <select name="tambahan_tempo_hari">
+                                                    <option value="">Tidak ada</option>
+                                                    <option value="7">+7 hari</option>
+                                                    <option value="14">+14 hari</option>
+                                                    <option value="30">+30 hari</option>
+                                                </select>
+                                            </div>
                                             <button type="submit" class="btn btn-primary" style="width:auto;">Simpan</button>
                                         </form>
                                     </td>
@@ -196,7 +205,7 @@
                 <thead>
                     <tr>
                         <th>Mitra</th><th>No Order</th><th>Tgl Order</th><th>Tgl Kirim</th><th>Total Transaksi</th><th>Jumlah AR</th><th>Sisa AR</th>
-                        <th>Jatuh Tempo</th><th>Umur</th><th>Status</th><th>Cicilan</th><th></th>
+                        <th>Jatuh Tempo</th><th>Tambahan Tempo</th><th>Umur</th><th>Status</th><th>Cicilan</th><th></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -213,6 +222,7 @@
                             <td class="tnum">{{ $rp($ar->jumlah_ar) }}</td>
                             <td class="tnum" style="font-weight:700;">{{ $rp($ar->sisa_ar) }}</td>
                             <td class="tnum">{{ $ar->tanggal_jatuh_tempo->format('d/m/Y') }}</td>
+                            <td class="tnum">{{ $ar->tambahan_tempo_hari ? '+'.$ar->tambahan_tempo_hari.' hari' : '—' }}</td>
                             <td class="tnum">
                                 @if ($ar->sisa_hari === null)
                                     <span style="color:var(--ink-faint); font-size:12px;">—</span>
@@ -257,7 +267,7 @@
                         </tr>
                         @if (auth()->user()->hasAdminAccess())
                             <tr id="edit-ar-{{ $ar->id }}" style="display:none;">
-                                <td colspan="12" style="background:var(--surface-alt);">
+                                <td colspan="13" style="background:var(--surface-alt);">
                                     <form method="POST" action="{{ route('ar.update', $ar) }}" class="field-row" style="align-items:flex-end; padding:10px 4px;">
                                         @csrf
                                         @method('PUT')
@@ -284,6 +294,15 @@
                                             </select>
                                             <div style="font-size:11px; color:var(--ink-muted); margin-top:4px;">Dihitung ulang dari tanggal kirim.</div>
                                         </div>
+                                        <div class="field" style="margin-bottom:0;">
+                                            <label>Tambahan Tempo</label>
+                                            <select name="tambahan_tempo_hari">
+                                                <option value="" {{ ! $ar->tambahan_tempo_hari ? 'selected' : '' }}>Tidak ada</option>
+                                                <option value="7" {{ $ar->tambahan_tempo_hari == 7 ? 'selected' : '' }}>+7 hari</option>
+                                                <option value="14" {{ $ar->tambahan_tempo_hari == 14 ? 'selected' : '' }}>+14 hari</option>
+                                                <option value="30" {{ $ar->tambahan_tempo_hari == 30 ? 'selected' : '' }}>+30 hari</option>
+                                            </select>
+                                        </div>
                                         <button type="submit" class="btn btn-primary" style="width:auto;">Simpan Perubahan</button>
                                     </form>
                                 </td>
@@ -291,7 +310,7 @@
                         @endif
                         @if ($ar->payments->isNotEmpty())
                             <tr id="cicilan-{{ $ar->id }}" style="display:none;">
-                                <td colspan="12" style="background:var(--surface-alt); padding:10px 20px;">
+                                <td colspan="13" style="background:var(--surface-alt); padding:10px 20px;">
                                     <div class="info-label" style="margin-bottom:6px;">Riwayat Cicilan</div>
                                     @foreach ($ar->payments as $p)
                                         <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--ink-muted); margin-bottom:2px;">
@@ -313,7 +332,7 @@
                         @endif
                         @if (! $ar->lunas && (auth()->user()->hasAdminAccess() || auth()->user()->kae_code === ($ar->order->mitra->kae_code ?? null)))
                             <tr id="bayar-ar-{{ $ar->id }}" style="display:none;">
-                                <td colspan="12" style="background:var(--surface-alt);">
+                                <td colspan="13" style="background:var(--surface-alt);">
                                     <form method="POST" action="{{ route('ar.pay', $ar) }}" enctype="multipart/form-data" class="field-row" style="align-items:flex-end; padding:10px 4px;">
                                         @csrf
                                         <div class="field" style="margin-bottom:0;">
@@ -334,7 +353,7 @@
                             </tr>
                         @endif
                     @empty
-                        <tr><td colspan="12" style="color:var(--ink-muted);">Belum ada data AR.</td></tr>
+                        <tr><td colspan="13" style="color:var(--ink-muted);">Belum ada data AR.</td></tr>
                     @endforelse
                 </tbody>
             </table>
