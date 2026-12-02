@@ -193,10 +193,14 @@
                         <span class="nav-label">Tracking AR</span>
                     </a>
                 @elseif (auth()->user()->isCompliance())
-                    @php $developmentActive = request()->routeIs('development.*', 'data-development.*', 'tracking-cp.*', 'takedown-banding.*', 'price-adjustment-monitoring.*', 'kpi-partnership-compliance.*'); @endphp
+                    @php $developmentActive = request()->routeIs('development.*', 'data-development.*', 'tracking-cp.*', 'takedown-banding.*', 'price-adjustment-monitoring.*'); @endphp
                     <a href="{{ route('dashboard') }}" class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}" title="Dashboard">
                         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
                         <span class="nav-label">Dashboard</span>
+                    </a>
+                    <a href="{{ route('kpi.index') }}" class="nav-item {{ request()->routeIs('kpi.*') ? 'active' : '' }}" title="KPI">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+                        <span class="nav-label">KPI</span>
                     </a>
                     <a class="nav-item nav-item-toggle" tabindex="0" onclick="toggleNavGroup('devSubmenu', 'devChevron')" title="Development">
                         <span class="nav-item-toggle-label">
@@ -222,10 +226,6 @@
                         <a href="{{ route('price-adjustment-monitoring.index') }}" class="nav-item {{ request()->routeIs('price-adjustment-monitoring.*') ? 'active' : '' }}" title="Price Adjustment Monitoring">
                             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
                             <span class="nav-label">Price Adjustment Monitoring</span>
-                        </a>
-                        <a href="{{ route('kpi-partnership-compliance.index') }}" class="nav-item {{ request()->routeIs('kpi-partnership-compliance.*') ? 'active' : '' }}" title="KPI Partnership Compliance">
-                            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            <span class="nav-label">KPI Partnership Compliance</span>
                         </a>
                     </div>
                     @php $akuisisiActive = request()->routeIs('akuisisi-referral.*', 'pengakuisisi.*', 'akuisisi-leads.*', 'akuisisi-channel-performance.*'); @endphp
@@ -259,6 +259,10 @@
                     <a href="{{ route('dashboard') }}" class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}" title="Dashboard">
                         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
                         <span class="nav-label">Dashboard</span>
+                    </a>
+                    <a href="{{ route('kpi.index') }}" class="nav-item {{ request()->routeIs('kpi.*') ? 'active' : '' }}" title="KPI">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+                        <span class="nav-label">KPI</span>
                     </a>
                     <a class="nav-item nav-item-toggle" tabindex="0" onclick="toggleNavGroup('devSubmenu', 'devChevron')" title="Development">
                         <span class="nav-item-toggle-label">
@@ -351,6 +355,10 @@
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
                     <span class="nav-label">Dashboard</span>
                 </a>
+                <a href="{{ route('kpi.index') }}" class="nav-item {{ request()->routeIs('kpi.*') ? 'active' : '' }}" title="KPI">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+                    <span class="nav-label">KPI</span>
+                </a>
 
                 @php
                     $segmenList = \App\Models\TargetBulanan::currentMonthSegments();
@@ -361,7 +369,7 @@
                     $salesRoutes = ['sales-overview.*', 'segmentasi.*', 'trend.*', 'omset-bulanan.*', 'weekly-plan.*', 'forecast.*', 'action-plan.*', 'cek-trend-sku.*', 'mitra.*', 'order.*', 'followup.*', 'special-deal.*', 'ar.*', 'sales-draft.*', 'buyback.*', 'poin.*', 'poin-redemption.*', 'price-adjustment.*'];
                     $adminRoutes = ['reward.*', 'produk.*', 'import.*', 'data-health.*', 'pengaturan.*', 'run-rate-target.*', 'tier-target.*', 'buyback-setting.*', 'npd.*', 'users.*', 'backup.*', 'master-lms.*'];
                     $salesActive = request()->routeIs(...$salesRoutes);
-                    $developmentActive = request()->routeIs('development.*', 'data-development.*', 'tracking-cp.*', 'takedown-banding.*', 'price-adjustment-monitoring.*', 'kpi-partnership-compliance.*', 'growth-specialist.*', 'tracking-webinar.*');
+                    $developmentActive = request()->routeIs('development.*', 'data-development.*', 'tracking-cp.*', 'takedown-banding.*', 'price-adjustment-monitoring.*', 'growth-specialist.*', 'tracking-webinar.*');
                     $adminActive = request()->routeIs(...$adminRoutes);
                 @endphp
 
@@ -482,10 +490,6 @@
                             <span class="nav-label">Price Adjustment Monitoring</span>
                         </a>
                     @endif
-                    <a href="{{ route('kpi-partnership-compliance.index') }}" class="nav-item {{ request()->routeIs('kpi-partnership-compliance.*') ? 'active' : '' }}" title="KPI Partnership Compliance">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                        <span class="nav-label">KPI Partnership Compliance</span>
-                    </a>
                     <div class="nav-group-label">Growth Specialist</div>
                     <div class="nav-group-label" style="padding-left:18px;">Special Reg &amp; Reg</div>
                     <a href="{{ route('growth-specialist.profiling-mitra') }}" class="nav-item {{ request()->routeIs('growth-specialist.profiling-mitra', 'growth-specialist.profiling-mitra.create', 'growth-specialist.profiling-mitra.edit', 'growth-specialist.profiling-mitra.update') ? 'active' : '' }}" title="Profiling Mitra" style="padding-left:18px;">

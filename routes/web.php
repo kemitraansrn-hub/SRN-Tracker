@@ -393,6 +393,8 @@ Route::middleware(['auth', \App\Http\Middleware\RestrictFinanceAccess::class])->
 
     Route::get('price-adjustment-monitoring', [PriceAdjustmentRequestController::class, 'monitoring'])->name('price-adjustment-monitoring.index');
 
+    Route::get('kpi', [\App\Http\Controllers\KpiController::class, 'index'])->name('kpi.index');
+    Route::get('kpi/kae-development/export', [\App\Http\Controllers\KpiController::class, 'exportKaeDevelopment'])->name('kpi.kae-development.export');
     Route::get('kpi-partnership-compliance', [KpiPartnershipComplianceController::class, 'index'])->name('kpi-partnership-compliance.index');
     Route::get('kpi-partnership-compliance/export', [KpiPartnershipComplianceController::class, 'export'])->name('kpi-partnership-compliance.export');
 

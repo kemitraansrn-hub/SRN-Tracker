@@ -159,9 +159,11 @@ class DevelopmentFollowupLogController extends Controller
      * Mitra_id yang segmen TERAKHIR-nya (baris target_bulanan paling baru,
      * bukan harus bulan berjalan -- biar gak kosong kalau Target Bulanan
      * bulan ini belum diupload) adalah PARETO atau RTP (ROAD TO PARETO) --
-     * dikecualikan dari Follow Up Development, 2026-12-01.
+     * dikecualikan dari Follow Up Development, 2026-12-01. Public static
+     * sejak 2026-12-02 -- dipakai juga DashboardController::
+     * growthSpecialistData() buat funnel + KPI Growth Specialist.
      */
-    private function mitraIdsParetoAtauRtp(): \Illuminate\Support\Collection
+    public static function mitraIdsParetoAtauRtp(): \Illuminate\Support\Collection
     {
         $periodeTerakhir = DB::table('target_bulanan')
             ->selectRaw('mitra_id, MAX(tahun * 12 + bulan) as periode')

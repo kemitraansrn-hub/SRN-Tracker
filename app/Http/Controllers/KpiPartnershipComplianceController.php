@@ -3,11 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\CpCase;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -28,75 +25,39 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class KpiPartnershipComplianceController extends Controller
 {
-    public function index(Request $request): View
+    /**
+     * Sejak 2026-12-02 halaman ini pindah ke menu KPI (KpiController,
+     * gabung dengan KPI lain) — URL lama cuma redirect, bulan/tahun ikut.
+     */
+    public function index(Request $request): RedirectResponse
     {
-        $bulan = max(1, min(12, (int) $request->input('bulan', now()->month)));
-        $tahun = max(2000, min(2100, (int) $request->input('tahun', now()->year)));
-
-        [$kpis, $totalKasus] = $this->computeKpis($bulan, $tahun);
-
-        return view('kpi-partnership-compliance.index', [
-            'kpis' => $kpis,
-            'totalKasus' => $totalKasus,
-            'bulan' => $bulan,
-            'tahun' => $tahun,
-            'isBulanIni' => $bulan === now()->month && $tahun === now()->year,
-        ]);
+        return redirect()->route('kpi.index', $request->only(['bulan', 'tahun']));
     }
 
+    /** Format Excel seragam dengan KPI lain di menu KPI (KpiController::downloadExcel()), 2026-12-02. */
     public function export(Request $request): StreamedResponse
     {
         $bulan = max(1, min(12, (int) $request->input('bulan', now()->month)));
         $tahun = max(2000, min(2100, (int) $request->input('tahun', now()->year)));
-        $bulanNama = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][$bulan];
 
-        [$kpis, $totalKasus] = $this->computeKpis($bulan, $tahun);
+        [$kpis] = self::computeKpis($bulan, $tahun);
 
-        $headers = ['No', 'KPI', 'Bobot', 'Target', 'Realisasi', 'Tercapai', 'Numerator', 'Denominator', 'Keterangan'];
+        $rows = array_map(fn ($kpi) => [
+            'nama' => $kpi['nama'],
+            'keterangan' => $kpi['keterangan'],
+            'target' => $kpi['target_label'],
+            'ach' => $kpi['realisasi'],
+            'bobot' => $kpi['bobot'],
+            'kpi' => round($kpi['kpi'], 2),
+        ], $kpis);
 
-        $spreadsheet = new Spreadsheet();
-        $sheet = $spreadsheet->getActiveSheet();
-        $sheet->setTitle('KPI Compliance');
-        $sheet->setCellValue('A1', 'KPI Partnership Compliance — '.$bulanNama.' '.$tahun.' ('.$totalKasus.' kasus tercatat)');
-        $sheet->mergeCells('A1:I1');
-        $sheet->getStyle('A1')->getFont()->setBold(true);
-
-        $sheet->fromArray($headers, null, 'A3');
-        $sheet->getStyle('A3:I3')->getFont()->setBold(true);
-        $sheet->getStyle('A3:I3')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('F2F5F9');
-        foreach ([5, 26, 8, 10, 10, 10, 14, 24, 60] as $col => $width) {
-            $sheet->getColumnDimensionByColumn($col + 1)->setWidth($width);
-        }
-
-        $row = 4;
-        foreach ($kpis as $kpi) {
-            $sheet->fromArray([
-                $kpi['no'],
-                $kpi['nama'],
-                $kpi['bobot'].'%',
-                $kpi['target_label'],
-                $kpi['realisasi'] !== null ? $kpi['realisasi'].'%' : '—',
-                $kpi['tercapai'] ? 'Ya' : 'Tidak',
-                $kpi['numerator'].' '.$kpi['numerator_label'],
-                $kpi['denominator'].' '.$kpi['denominator_label'],
-                $kpi['keterangan'],
-            ], null, 'A'.$row);
-            $row++;
-        }
-
-        $filename = 'kpi-partnership-compliance_'.$tahun.'-'.str_pad((string) $bulan, 2, '0', STR_PAD_LEFT).'.xlsx';
-
-        return response()->streamDownload(function () use ($spreadsheet) {
-            (new Xlsx($spreadsheet))->save('php://output');
-        }, $filename, [
-            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        ]);
+        return KpiController::downloadExcel('KPI Partnership Compliance', 'kpi-partnership-compliance', $bulan, $tahun, $rows);
     }
 
     /**
      * @return array{0: array<int, array<string, mixed>>, 1: int}
      */
-    private function computeKpis(int $bulan, int $tahun): array
+    public static function computeKpis(int $bulan, int $tahun): array
     {
         $baseQuery = fn () => CpCase::whereYear('tanggal_temuan', $tahun)->whereMonth('tanggal_temuan', $bulan);
 
@@ -186,6 +147,11 @@ class KpiPartnershipComplianceController extends Controller
         foreach ($kpis as &$kpi) {
             $kpi['tercapai'] = $kpi['realisasi'] !== null
                 && ($kpi['target_op'] === '>' ? $kpi['realisasi'] > $kpi['target'] : $kpi['realisasi'] >= $kpi['target']);
+            // Nilai KPI tertimbang, rumus sama dengan KPI Kae Development
+            // (menu KPI, 2026-12-02): min(Realisasi / Target, 1) x Bobot.
+            $kpi['kpi'] = $kpi['realisasi'] !== null && $kpi['target'] > 0
+                ? min($kpi['realisasi'] / $kpi['target'], 1) * $kpi['bobot']
+                : 0.0;
         }
         unset($kpi);
 

@@ -261,7 +261,7 @@ class DashboardController extends Controller
         // $canViewAll() sama sekali) lihat semua mitra. Pakai $canViewAll
         // di sini bikin akun role growth_specialist (gak punya kae_code)
         // jatuh ke scope kosong — bug yang dilaporkan user 2026-10-08.
-        $growthSpecialist = $this->growthSpecialistData($user->role !== 'kae', $user->kae_code, $now->month, $now->year);
+        $growthSpecialist = self::growthSpecialistData($user->role !== 'kae', $user->kae_code, $now->month, $now->year);
 
         $akuisisiPeriode = $this->resolveAkuisisiPeriode($request);
         $akuisisiChannelPerformance = $this->akuisisiChannelPerformanceData(
@@ -501,16 +501,25 @@ class DashboardController extends Controller
      * KomitTrackerController::rosterMitraIds()/buildRows() (keduanya
      * private) — kalau formula di sana berubah, update juga di sini.
      */
-    private function growthSpecialistData(bool $scopeBebas, ?string $kaeCode, int $bulan, int $tahun): array
+    public static function growthSpecialistData(bool $scopeBebas, ?string $kaeCode, int $bulan, int $tahun): array
     {
+        // Funnel + KPI Growth Specialist SENGAJA di luar mitra Pareto/RTP
+        // (2026-12-02, permintaan user) -- mitra segmen itu bukan garapan
+        // Growth Specialist (sama kayak Follow Up Development). Kecuali
+        // Revenue/Komit Tracker (kartu + KPI Revenue Success Rate) yang tetap
+        // ambil roster Komit Tracker apa adanya biar angkanya sama persis
+        // dengan halaman Komit Tracker.
+        $mitraParetoRtpIds = DevelopmentFollowupLogController::mitraIdsParetoAtauRtp();
         $mitraAktifIds = Mitra::where('status', 'aktif')
             ->when(! $scopeBebas, fn ($q) => $q->where('kae_code', $kaeCode))
+            ->whereNotIn('id', $mitraParetoRtpIds)
             ->pluck('id');
 
-        // --- Profiling: tahap funnel paling awal, basis roster Weekly Plan
-        // all-time (WeeklyPlanController::rosterMitraIds(), 2026-11-27) —
-        // dari situ, berapa yang berhasil masuk Profiling (whereHas
-        // profilGrowth, sama kriteria GrowthSpecialistController::index()).
+        // --- Jumlah Mitra (tahap funnel paling atas, 2026-12-02) = roster
+        // Weekly Plan all-time (WeeklyPlanController::rosterMitraIds(),
+        // 2026-11-27) yang aktif & bukan Pareto/RTP. Profiling = dari situ,
+        // berapa yang berhasil masuk Profiling (whereHas profilGrowth, sama
+        // kriteria GrowthSpecialistController::index()).
         $rosterWeeklyPlanIds = \App\Http\Controllers\WeeklyPlanController::rosterMitraIds()->intersect($mitraAktifIds)->values();
         $totalMitraProfiling = Mitra::whereIn('id', $rosterWeeklyPlanIds)->whereHas('profilGrowth')->count();
 
@@ -526,7 +535,11 @@ class DashboardController extends Controller
 
         // --- Komit Tracker: roster = Lengkap LMS DAN pernah ada di Tracking Performance ---
         $trackingMitraIdsAll = DB::table('tracking_performances')->distinct()->pluck('mitra_id');
-        $komitRosterIds = LmsStep::mitraIdsLengkap()->intersect($trackingMitraIdsAll)->intersect($mitraAktifIds)->values();
+        // Pakai mitra aktif TERMASUK Pareto/RTP (lihat catatan di atas).
+        $mitraAktifSemuaIds = Mitra::where('status', 'aktif')
+            ->when(! $scopeBebas, fn ($q) => $q->where('kae_code', $kaeCode))
+            ->pluck('id');
+        $komitRosterIds = LmsStep::mitraIdsLengkap()->intersect($trackingMitraIdsAll)->intersect($mitraAktifSemuaIds)->values();
 
         $totalKomitGs = (float) TargetBulanan::where('bulan', $bulan)->where('tahun', $tahun)
             ->whereIn('mitra_id', $komitRosterIds)->sum('komit');
@@ -562,7 +575,18 @@ class DashboardController extends Controller
             ->filter(fn ($s) => $s['count'] > 0)
             ->values();
 
-        $funnelTercapai = $statusBelanjaCounts->get('tercapai', 0) + $statusBelanjaCounts->get('over-ro', 0);
+        // Tahap funnel "Tercapai Target" -- roster Komit Tracker TANPA
+        // Pareto/RTP biar tetap nested di bawah "Upload Tracking Performance".
+        $funnelTercapai = $komitRosterIds->intersect($mitraAktifIds)
+            ->filter(function ($mitraId) use ($targetByMitraGs, $realisasiByMitraGs) {
+                $target = $targetByMitraGs->get($mitraId);
+                $effectiveTarget = $target ? $target->effectiveTarget() : 0.0;
+                $pencapaian = (float) ($realisasiByMitraGs[$mitraId] ?? 0);
+                $pctVsEffective = $effectiveTarget > 0 ? round($pencapaian / $effectiveTarget * 100, 1) : 0.0;
+
+                return in_array(AchievementStatus::resolveWeeklyPlan($pencapaian, $effectiveTarget, $pctVsEffective), ['tercapai', 'over-ro'], true);
+            })
+            ->count();
 
         // Tiap tahap funnel sekarang punya 2 link: done_url (sudah, persis
         // di tahap ini) dan todo_url (belum, dari roster yang sama) — beda
@@ -573,6 +597,13 @@ class DashboardController extends Controller
         // status_belanja[]=) buat detail filter yang bikin link ini PAS
         // sama angka $count di sini, 2026-11-27.
         $funnelStages = [
+            [
+                'label' => 'Jumlah Mitra',
+                'count' => $rosterWeeklyPlanIds->count(),
+                'done_url' => route('growth-specialist.profiling-mitra'),
+                'todo_url' => route('growth-specialist.profiling-mitra', ['funnel_status' => 'belum']),
+                'todo_label' => 'belum masuk Profiling',
+            ],
             [
                 'label' => 'Profiling',
                 'count' => $totalMitraProfiling,
@@ -612,6 +643,30 @@ class DashboardController extends Controller
 
         $totalPctProfiling = $rosterWeeklyPlanIds->count() > 0 ? round($totalMitraProfiling / $rosterWeeklyPlanIds->count() * 100, 1) : null;
 
+        // --- KPI Kae Development (2026-12-02), ditampilkan di menu KPI
+        // (KpiController), bukan di Dashboard. Target & bobot SENGAJA
+        // dipatok di sini (keputusan user, belum perlu form). ACH = rasio
+        // "dari tahap atas" sama persis dengan persen funnel; Revenue = %
+        // pencapaian Komit Tracker (total omset / total komit, rupiah).
+        // KPI tiap baris = min(ACH / Target, 1) x Bobot.
+        $rasio = fn ($a, $b) => $b > 0 ? $a / $b * 100 : 0.0;
+        $lmsLengkap = $lmsStatusCounts->get('Lengkap', 0);
+        $kpiRows = collect([
+            ['label' => 'LMS Set Up', 'target' => 75, 'ach' => $rasio($lmsLengkap, $totalMitraProfiling),
+                'hint' => "{$lmsLengkap} LMS Lengkap dari {$totalMitraProfiling} Profiling"],
+            ['label' => 'Profiling Mitra', 'target' => 100, 'ach' => $rasio($totalMitraProfiling, $rosterWeeklyPlanIds->count()),
+                'hint' => "{$totalMitraProfiling} Profiling dari {$rosterWeeklyPlanIds->count()} mitra"],
+            ['label' => 'Partner Performance Monitoring Rate', 'target' => 75, 'ach' => $rasio($totalMitraUnikTp, $lmsLengkap),
+                'hint' => "{$totalMitraUnikTp} upload Tracking Performance dari {$lmsLengkap} LMS Lengkap"],
+            ['label' => 'Revenue Success Rate', 'target' => 85, 'ach' => $rasio($totalAchGs, $totalKomitGs),
+                'hint' => 'Pencapaian Komit Tracker (omset ÷ komit)'],
+        ])->map(function ($r) {
+            $r['bobot'] = 25;
+            $r['kpi'] = $r['target'] > 0 ? min($r['ach'] / $r['target'], 1) * $r['bobot'] : 0.0;
+
+            return $r;
+        });
+
         return [
             'totalMitraWeeklyPlan' => $rosterWeeklyPlanIds->count(),
             'totalMitraProfiling' => $totalMitraProfiling,
@@ -626,6 +681,8 @@ class DashboardController extends Controller
             'statusBelanjaLegend' => $statusBelanjaLegend,
             'statusBelanjaTotal' => $komitRosterIds->count(),
             'funnelStages' => $funnelStages,
+            'kpiRows' => $kpiRows,
+            'kpiTotal' => $kpiRows->sum('kpi'),
         ];
     }
 

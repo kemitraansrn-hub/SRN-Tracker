@@ -943,7 +943,7 @@
                     </div>
                     <div class="card-title">Funnel Konversi Growth Specialist</div>
                 </div>
-                <div class="card-hint">Profiling &rarr; Tercapai Target</div>
+                <div class="card-hint">Jumlah Mitra (di luar Pareto &amp; RTP) &rarr; Tercapai Target</div>
             </div>
             @php $funnelTotal = $gs['funnelStages'][0]['count'] ?: 1; @endphp
             <div style="display:flex; flex-direction:column;">
