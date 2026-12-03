@@ -30,6 +30,18 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class SetUpLmsController extends Controller
 {
+    /**
+     * Pilihan filter "Status Follow Up" di tab per platform -- posisi mitra
+     * SEKARANG (lihat statusFollowup()), bukan "pernah FU sekian".
+     */
+    public const FILTER_FOLLOWUP = [
+        'belum' => 'Belum FU',
+        'fu-1' => 'FU 1',
+        'fu-2' => 'FU 2',
+        'red-zone' => 'Red Zone',
+        'lulus' => 'Lulus Red Zone (sudah belanja lagi)',
+    ];
+
     public function index(Request $request): View
     {
         $user = $request->user();
@@ -90,6 +102,8 @@ class SetUpLmsController extends Controller
             'rowsPage' => $rowsPage,
             'q' => $q,
             'status' => $status,
+            'followup' => $tab === 'semua' ? '' : self::filterFollowup($request),
+            'followupOptions' => self::FILTER_FOLLOWUP,
             'kaeOptions' => $user->canViewAll() ? User::where('role', 'kae')->orderBy('name')->get() : collect(),
         ]);
     }
@@ -307,7 +321,40 @@ class SetUpLmsController extends Controller
             $rows = $rows->where('status', $status)->values();
         }
 
+        $followup = self::filterFollowup($request);
+        if ($followup !== '') {
+            $rows = $rows->filter(fn ($r) => self::statusFollowup($r->fuLogs, $r->fuSedangRedZone) === $followup)->values();
+        }
+
         return $rows;
+    }
+
+    /** Nilai filter follow-up dari URL; nilai yang gak dikenal dianggap "semua". */
+    private static function filterFollowup(Request $request): string
+    {
+        $followup = $request->input('followup');
+
+        return is_string($followup) && array_key_exists($followup, self::FILTER_FOLLOWUP) ? $followup : '';
+    }
+
+    /**
+     * Posisi follow-up mitra SEKARANG (key FILTER_FOLLOWUP), dari log
+     * TERAKHIR-nya. Habis "Reset FU" = belum di-FU buat langkah LMS yang
+     * baru, jadi masuk 'belum'. Log terakhir FU 3/Red Zone tapi sudah gak
+     * sedang Red Zone = sudah belanja lagi ('lulus').
+     */
+    private static function statusFollowup(Collection $logs, bool $sedangRedZone): string
+    {
+        if ($sedangRedZone) {
+            return 'red-zone';
+        }
+
+        return match ($logs->last()?->status_followup) {
+            null, DevelopmentFollowupLog::STATUS_RESET_MANUAL => 'belum',
+            'FU 1' => 'fu-1',
+            'FU 2' => 'fu-2',
+            default => 'lulus',
+        };
     }
 
     /**

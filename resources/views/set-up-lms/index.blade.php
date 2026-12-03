@@ -183,7 +183,7 @@
             <div class="card-head" style="padding:18px 20px 0; margin-bottom:12px; flex-wrap:wrap; gap:12px;">
                 <div>
                     <div class="card-title">Progres LMS {{ $platformLabel }}</div>
-                    <div class="card-hint">{{ $rowsPage->total() }} mitra{{ $q !== '' || $status !== '' || request('kae_code') ? ' (hasil filter)' : '' }}</div>
+                    <div class="card-hint">{{ $rowsPage->total() }} mitra{{ $q !== '' || $status !== '' || $followup !== '' || request('kae_code') ? ' (hasil filter)' : '' }}</div>
                 </div>
                 <form method="GET" action="{{ route('growth-specialist.set-up-lms') }}" class="field-row" style="margin-bottom:0; align-items:flex-end;">
                     <input type="hidden" name="tab" value="{{ $tab }}">
@@ -198,6 +198,14 @@
                             @endforeach
                         </select>
                     </div>
+                    <div class="field" style="margin-bottom:0;">
+                        <select name="followup" class="select-pill" onchange="this.form.submit()">
+                            <option value="">Semua Follow Up</option>
+                            @foreach ($followupOptions as $key => $label)
+                                <option value="{{ $key }}" {{ $followup === $key ? 'selected' : '' }}>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                     @if (auth()->user()->canViewAll())
                         <div class="field" style="margin-bottom:0;">
                             <select name="kae_code" class="select-pill" onchange="this.form.submit()">
@@ -209,10 +217,10 @@
                         </div>
                     @endif
                     <button type="submit" class="btn" style="width:auto;">Cari</button>
-                    @if ($q !== '' || $status !== '' || request('kae_code'))
+                    @if ($q !== '' || $status !== '' || $followup !== '' || request('kae_code'))
                         <a href="{{ route('growth-specialist.set-up-lms', ['tab' => $tab]) }}" class="btn" style="width:auto;">Reset</a>
                     @endif
-                    <a href="{{ route('growth-specialist.set-up-lms.export', array_merge(['tab' => $tab], request()->only(['q', 'status', 'kae_code']))) }}" class="btn" style="width:auto;">Download Excel</a>
+                    <a href="{{ route('growth-specialist.set-up-lms.export', array_merge(['tab' => $tab], request()->only(['q', 'status', 'followup', 'kae_code']))) }}" class="btn" style="width:auto;">Download Excel</a>
                 </form>
             </div>
             <div class="table-scroll" style="max-height:none; overflow-y:visible;">
@@ -279,7 +287,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="{{ 8 + $steps->count() }}" style="color:var(--ink-muted);">{{ $q !== '' ? 'Tidak ada mitra yang cocok.' : 'Belum ada mitra yang terdaftar di LMS '.$platformLabel.'. Pilih mitra di atas untuk mulai.' }}</td></tr>
+                            <tr><td colspan="{{ 8 + $steps->count() }}" style="color:var(--ink-muted);">{{ $q !== '' || $status !== '' || $followup !== '' || request('kae_code') ? 'Tidak ada mitra yang cocok.' : 'Belum ada mitra yang terdaftar di LMS '.$platformLabel.'. Pilih mitra di atas untuk mulai.' }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>
