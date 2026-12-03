@@ -1322,6 +1322,235 @@ table Ukuran
 		lineageTag: 723589e3-923d-408b-9cd5-6c198c5baa67
 		dataCategory: ImageUrl
 
+	measure 'Omset Produk Turun' =
+			-- Total penurunan omset per mitra x produk vs bulan lalu s.d. tgl sama (angka positif).
+			VAR _cap = [_Batas Hari MTD]
+			VAR _ini = SUMMARIZE ( 'Penjualan Produk', 'Penjualan Produk'[mitra_id], 'Penjualan Produk'[produk_id] )
+			VAR _lalu = CALCULATETABLE ( SUMMARIZE ( 'Penjualan Produk', 'Penjualan Produk'[mitra_id], 'Penjualan Produk'[produk_id] ), DATEADD ( Kalender[Tanggal], -1, MONTH ), Kalender[Hari Ke] <= _cap )
+			VAR _k = DISTINCT ( UNION ( _ini, _lalu ) )
+			RETURN
+			    SUMX ( _k, VAR _d = CALCULATE ( [Omset Produk] ) - CALCULATE ( [Omset Produk Bulan Lalu] ) RETURN IF ( _d < 0, -_d ) )
+		formatString: #,0
+		displayFolder: Halaman Analisa
+		lineageTag: 43d8fd4b-a370-4fb2-b1ed-f22fc0c86ef0
+
+	measure 'Omset Produk Naik' =
+			-- Total kenaikan omset per mitra x produk vs bulan lalu s.d. tgl sama.
+			VAR _cap = [_Batas Hari MTD]
+			VAR _ini = SUMMARIZE ( 'Penjualan Produk', 'Penjualan Produk'[mitra_id], 'Penjualan Produk'[produk_id] )
+			VAR _lalu = CALCULATETABLE ( SUMMARIZE ( 'Penjualan Produk', 'Penjualan Produk'[mitra_id], 'Penjualan Produk'[produk_id] ), DATEADD ( Kalender[Tanggal], -1, MONTH ), Kalender[Hari Ke] <= _cap )
+			VAR _k = DISTINCT ( UNION ( _ini, _lalu ) )
+			RETURN
+			    SUMX ( _k, VAR _d = CALCULATE ( [Omset Produk] ) - CALCULATE ( [Omset Produk Bulan Lalu] ) RETURN IF ( _d > 0, _d ) )
+		formatString: #,0
+		displayFolder: Halaman Analisa
+		lineageTag: f7085a78-b8e0-4a1b-b391-578ef793106c
+
+	measure 'Nilai Pohon Analisa' =
+			-- Angka yang dianalisa pohon, sesuai pilihan slicer 'Pilihan Analisa'.
+			SWITCH (
+			    SELECTEDVALUE ( 'Pilihan Analisa'[urutan], 1 ),
+			    1, [Omset Produk],
+			    2, [Omset Produk Bulan Lalu],
+			    3, [Omset Produk Turun],
+			    4, [Omset Produk Naik]
+			)
+		formatString: #,0
+		displayFolder: Halaman Analisa
+		lineageTag: c82892fd-d156-4aad-aa54-cddac5a5f931
+
+	measure 'Nilai Jembatan' =
+			-- Perubahan omset ORDER vs bulan lalu s.d. tgl sama, dipecah per kelompok mitra.
+			-- Jumlah ke-4 kelompok = omset bulan ini - omset bulan lalu.
+			VAR _cap = [_Batas Hari MTD]
+			VAR _lalu = CALCULATETABLE ( VALUES ( 'Omset Harian'[mitra_id] ), DATEADD ( Kalender[Tanggal], -1, MONTH ), Kalender[Hari Ke] <= _cap )
+			VAR _ids = DISTINCT ( UNION ( VALUES ( 'Omset Harian'[mitra_id] ), _lalu ) )
+			VAR _t = ADDCOLUMNS ( _ids, "@ini", CALCULATE ( [Total Omset] ), "@lalu", CALCULATE ( [Total Omset Bulan Lalu] ) )
+			VAR _k = SELECTEDVALUE ( 'Komponen Jembatan'[urutan] )
+			RETURN
+			    SWITCH (
+			        _k,
+			        1, SUMX ( FILTER ( _t, ISBLANK ( [@lalu] ) && NOT ISBLANK ( [@ini] ) ), [@ini] ),
+			        2, SUMX ( FILTER ( _t, NOT ISBLANK ( [@lalu] ) && NOT ISBLANK ( [@ini] ) && [@ini] > [@lalu] ), [@ini] - [@lalu] ),
+			        3, SUMX ( FILTER ( _t, NOT ISBLANK ( [@lalu] ) && NOT ISBLANK ( [@ini] ) && [@ini] < [@lalu] ), [@ini] - [@lalu] ),
+			        4, - SUMX ( FILTER ( _t, ISBLANK ( [@ini] ) && NOT ISBLANK ( [@lalu] ) ), [@lalu] ),
+			        SUMX ( _t, [@ini] - [@lalu] )
+			    )
+		formatString: #,0,,\ \j\t
+		displayFolder: Halaman Analisa
+		lineageTag: ddce1c73-731f-4093-bc66-d13ceeb0b943
+
+	measure 'Mitra Jembatan' =
+			-- Jumlah mitra di tiap kelompok jembatan (untuk tooltip).
+			VAR _cap = [_Batas Hari MTD]
+			VAR _lalu = CALCULATETABLE ( VALUES ( 'Omset Harian'[mitra_id] ), DATEADD ( Kalender[Tanggal], -1, MONTH ), Kalender[Hari Ke] <= _cap )
+			VAR _ids = DISTINCT ( UNION ( VALUES ( 'Omset Harian'[mitra_id] ), _lalu ) )
+			VAR _t = ADDCOLUMNS ( _ids, "@ini", CALCULATE ( [Total Omset] ), "@lalu", CALCULATE ( [Total Omset Bulan Lalu] ) )
+			VAR _k = SELECTEDVALUE ( 'Komponen Jembatan'[urutan] )
+			RETURN
+			    SWITCH (
+			        _k,
+			        1, COUNTROWS ( FILTER ( _t, ISBLANK ( [@lalu] ) && NOT ISBLANK ( [@ini] ) ) ),
+			        2, COUNTROWS ( FILTER ( _t, NOT ISBLANK ( [@lalu] ) && NOT ISBLANK ( [@ini] ) && [@ini] > [@lalu] ) ),
+			        3, COUNTROWS ( FILTER ( _t, NOT ISBLANK ( [@lalu] ) && NOT ISBLANK ( [@ini] ) && [@ini] < [@lalu] ) ),
+			        4, COUNTROWS ( FILTER ( _t, ISBLANK ( [@ini] ) && NOT ISBLANK ( [@lalu] ) ) ),
+			        COUNTROWS ( _t )
+			    )
+		formatString: #,0
+		displayFolder: Halaman Analisa
+		lineageTag: f420415b-131a-4452-9eb3-74e41d99c915
+
+	measure 'Order per Mitra' = DIVIDE ( [Jumlah Order], [Mitra Belanja] )
+		formatString: #,0.00
+		displayFolder: Halaman Analisa
+		lineageTag: 6454086d-831a-4015-bf3d-44336f6e4312
+
+	measure 'Order per Mitra Bulan Lalu' = DIVIDE ( [Jumlah Order Bulan Lalu], [Mitra Belanja Bulan Lalu] )
+		formatString: #,0.00
+		displayFolder: Halaman Analisa
+		lineageTag: c521cb1d-7fd5-49bb-a626-d1371d4cf5b0
+
+	measure 'Order per Mitra MoM %' =
+			VAR _ini = [Order per Mitra]
+			VAR _lalu = [Order per Mitra Bulan Lalu]
+			RETURN
+			    IF ( ISBLANK ( _ini ) || ISBLANK ( _lalu ), BLANK (), DIVIDE ( _ini - _lalu, _lalu ) )
+		formatString: 0.0%
+		displayFolder: Halaman Analisa
+		lineageTag: cc1b5923-462f-4aa6-a7ce-cf89b6e1b84f
+
+	measure 'SVG Kartu Order per Mitra' =
+			-- Kartu: rata-rata jumlah order per mitra belanja + MoM.
+			VAR _v = [Order per Mitra]
+			VAR _num = IF ( ISBLANK ( _v ), "-", FORMAT ( _v, "#,0.00" ) )
+			VAR _p = [Order per Mitra MoM %]
+			VAR _up = NOT ISBLANK ( _p ) && _p >= 0
+			VAR _bg = IF ( ISBLANK ( _p ), "%23EEF1F3", IF ( _up, "%23DDF3E6", "%23FDE2E2" ) )
+			VAR _fg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
+			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37.5) scale(1.15)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
+			VAR _txt = IF ( ISBLANK ( _p ), "- vs bln lalu", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25 vs bln lalu" )
+			VAR _tx = IF ( ISBLANK ( _p ), 88, 102 )
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 7.4 + 14
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
+			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
+			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 10a8 8 0 0 1 14-4l2 2'/><path d='M20 4v4h-4'/><path d='M20 14a8 8 0 0 1-14 4l-2-2'/><path d='M4 20v-4h4'/></g>"
+			        & "<rect x='76' y='28' width='" & _w & "' height='28' rx='14' fill='" & _bg & "'/>"
+			        & _arrow
+			        & "<text x='" & _tx & "' y='46.8' font-family='Segoe UI' font-size='13' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='30' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='136' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>Rata-rata Order per Mitra</text>"
+			        & "</svg>"
+		displayFolder: Halaman Analisa
+		lineageTag: 027acd6a-1f72-480c-b416-3dde9ec3f182
+		dataCategory: ImageUrl
+
+	measure 'SVG Kartu AOV Analisa' =
+			-- Kartu: rata-rata nilai per order + MoM.
+			VAR _v = [Rata-rata per Order]
+			VAR _num = IF ( ISBLANK ( _v ), "-", FORMAT ( _v, "#,0" ) )
+			VAR _p = [AOV MoM %]
+			VAR _up = NOT ISBLANK ( _p ) && _p >= 0
+			VAR _bg = IF ( ISBLANK ( _p ), "%23EEF1F3", IF ( _up, "%23DDF3E6", "%23FDE2E2" ) )
+			VAR _fg = IF ( ISBLANK ( _p ), "%238A8F8C", IF ( _up, "%2312805C", "%23E5484D" ) )
+			VAR _arrow = IF ( ISBLANK ( _p ), "", "<path transform='translate(88 37.5) scale(1.15)' d='" & IF ( _up, "M0 7 L4 1 L8 7 Z", "M0 1 L4 7 L8 1 Z" ) & "' fill='" & _fg & "'/>" )
+			VAR _txt = IF ( ISBLANK ( _p ), "- vs bln lalu", FORMAT ( ABS ( _p ) * 100, "0.0" ) & "%25 vs bln lalu" )
+			VAR _tx = IF ( ISBLANK ( _p ), 88, 102 )
+			VAR _w = ( _tx - 76 ) + LEN ( SUBSTITUTE ( _txt, "%25", "%" ) ) * 7.4 + 14
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='314' height='150' viewBox='0 0 314 150'>"
+			        & "<rect x='20' y='20' width='44' height='44' rx='12' fill='%23E3F4FC'/>"
+			        & "<g transform='translate(30 30)' fill='none' stroke='%230B4F7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 3h12v18l-3-2-3 2-3-2-3 2z'/><path d='M9 8h6M9 12h6M9 16h3'/></g>"
+			        & "<rect x='76' y='28' width='" & _w & "' height='28' rx='14' fill='" & _bg & "'/>"
+			        & _arrow
+			        & "<text x='" & _tx & "' y='46.8' font-family='Segoe UI' font-size='13' font-weight='700' fill='" & _fg & "'>" & _txt & "</text>"
+			        & "<text x='20' y='108' font-family='Segoe UI Semibold, Segoe UI' font-size='30' font-weight='600' fill='%231A1A1A'>" & _num & "</text>"
+			        & "<text x='20' y='136' font-family='Segoe UI' font-size='14' fill='%238A8F8C'>Rata-rata per Order (Rp)</text>"
+			        & "</svg>"
+		displayFolder: Halaman Analisa
+		lineageTag: aeb27aaa-6ead-4b93-8e61-86cbc6cc38d5
+		dataCategory: ImageUrl
+
+	measure 'SVG Ringkasan Pohon' =
+			-- Konteks pohon (basis omset per produk): bln lalu s.d. tgl sama -> bulan ini, selisih, naik/turun kotor.
+			-- Naik - Turun = Selisih (dihitung per mitra x produk).
+			VAR _l = [Omset Produk Bulan Lalu]
+			VAR _i = [Omset Produk]
+			VAR _d = _i - _l
+			VAR _n = [Omset Produk Naik]
+			VAR _t = [Omset Produk Turun]
+			VAR _fg = IF ( _d >= 0, "%2312805C", "%23E5484D" )
+			VAR _sd = IF ( _d >= 0, "%2B", "-" ) & "Rp " & FORMAT ( ABS ( _d ), "#,0" )
+			VAR _lbl = IF ( [_Batas Hari MTD] = 31, "Bln lalu (penuh)", "Bln lalu (tgl sama)" )
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1400' height='52' viewBox='0 0 1400 52'>"
+			        & "<rect x='0.5' y='0.5' width='1399' height='51' rx='18' fill='%23FFFFFF' stroke='%23E2E8EE'/>"
+			        & "<text x='24' y='32' font-family='Segoe UI' font-size='15' fill='%238A8F8C'>"
+			        & _lbl & " <tspan font-weight='700' fill='%231A1A1A'>Rp " & FORMAT ( _l + 0, "#,0" ) & "</tspan>"
+			        & "<tspan dx='14'>→</tspan><tspan dx='14'>Bulan ini </tspan><tspan font-weight='700' fill='%231A1A1A'>Rp " & FORMAT ( _i + 0, "#,0" ) & "</tspan>"
+			        & "<tspan dx='14'>·</tspan><tspan dx='14'>Selisih </tspan><tspan font-weight='700' fill='" & _fg & "'>" & _sd & "</tspan>"
+			        & "<tspan dx='18'>( naik </tspan><tspan font-weight='700' fill='%2312805C'>Rp " & FORMAT ( _n + 0, "#,0" ) & "</tspan>"
+			        & "<tspan>  ·  turun </tspan><tspan font-weight='700' fill='%23E5484D'>Rp " & FORMAT ( _t + 0, "#,0" ) & "</tspan><tspan> )</tspan>"
+			        & "</text></svg>"
+		displayFolder: Halaman Analisa
+		lineageTag: b7d3bc0e-d830-48d8-ab7c-0b82aad76ab0
+		dataCategory: ImageUrl
+
+	measure 'Selisih Omset Produk' =
+			-- Selisih bersih omset per produk: bulan ini - bulan lalu (s.d. tgl sama). = Naik - Turun.
+			[Omset Produk] - [Omset Produk Bulan Lalu]
+		formatString: #,0
+		displayFolder: Halaman Analisa
+		lineageTag: a75cd7cd-3070-44e2-8158-9101cbd2d033
+
+	measure 'Selisih Omset Order' =
+			-- Selisih bersih omset order: bulan ini - bulan lalu (s.d. tgl sama).
+			[Total Omset] - [Total Omset Bulan Lalu]
+		formatString: #,0
+		displayFolder: Halaman Analisa
+		lineageTag: cf61d2d7-5057-49e2-a005-e9aab515674d
+
+	measure 'Warna Selisih Omset Order' = IF ( [Selisih Omset Order] >= 0, "#12805C", "#E5484D" )
+		displayFolder: Halaman Analisa
+		lineageTag: d6fd75ee-5f6f-4172-83ea-10e7d745eb58
+
+	measure 'Mitra Masuk Jembatan' =
+			-- 1 = mitra ini termasuk kelompok batang Jembatan yang diklik. Belum ada yang diklik = 0 (daftar kosong).
+			-- Aturan kelompok HARUS sama dengan 'Nilai Jembatan'.
+			VAR _i = [Total Omset]
+			VAR _l = [Total Omset Bulan Lalu]
+			VAR _g =
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _i ) && ISBLANK ( _l ), 0,
+			        ISBLANK ( _l ), 1,
+			        ISBLANK ( _i ), 4,
+			        _i > _l, 2,
+			        _i < _l, 3,
+			        0
+			    )
+			RETURN
+			    IF ( ISCROSSFILTERED ( 'Komponen Jembatan'[komponen] ) && _g IN VALUES ( 'Komponen Jembatan'[urutan] ), 1, 0 )
+		formatString: 0
+		displayFolder: Halaman Analisa
+		lineageTag: 32359a2e-c425-42cf-9556-0da4bd0e0069
+
+	measure 'Porsi Jembatan %' =
+			-- Porsi selisih mitra ini terhadap total batang yang diklik.
+			DIVIDE ( [Selisih Omset Order], CALCULATE ( [Nilai Jembatan], ALLSELECTED ( Mitra ) ) )
+		formatString: 0.0%
+		displayFolder: Halaman Analisa
+		lineageTag: 318b56ec-0f15-4349-bb84-932a218c7056
+
+	measure 'Judul Daftar Jembatan' =
+			IF (
+			    ISCROSSFILTERED ( 'Komponen Jembatan'[komponen] ),
+			    "Daftar Mitra: " & CONCATENATEX ( VALUES ( 'Komponen Jembatan'[komponen] ), 'Komponen Jembatan'[komponen], ", " ),
+			    "Daftar Mitra: klik salah satu batang Jembatan"
+			)
+		displayFolder: Halaman Analisa
+		lineageTag: 62f893f3-fa61-4062-b197-6178dea8cd77
+
 	column Dummy
 		dataType: string
 		isHidden

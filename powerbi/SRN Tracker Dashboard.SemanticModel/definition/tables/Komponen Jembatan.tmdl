@@ -1,0 +1,30 @@
+table 'Komponen Jembatan'
+	lineageTag: 64db435d-5087-4c40-99b4-9c2d6c5fadcb
+
+	column komponen
+		dataType: string
+		lineageTag: ec0eee65-fac0-49f9-a5fa-42786aaca1a6
+		summarizeBy: none
+		sourceColumn: komponen
+		sortByColumn: urutan
+
+	column urutan
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: faddd62a-e481-427a-935b-9f05fd4d838a
+		summarizeBy: none
+		sourceColumn: urutan
+
+	partition 'Komponen Jembatan' = m
+		mode: import
+		source =
+				let
+				    Daftar = #table(type table [komponen = text, urutan = Int64.Type], {
+				        {"Mitra baru/kembali", 1}, {"Mitra naik", 2}, {"Mitra turun", 3}, {"Mitra belum order", 4}
+				    })
+				in
+				    Daftar
+
+	annotation PBI_ResultType = Table
+

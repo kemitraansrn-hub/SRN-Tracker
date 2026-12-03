@@ -19,7 +19,7 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["DevMode"]
 
-annotation PBI_QueryOrder = ["BaseUrl","ApiKey","fnApiTabel","Ukuran","Omset Harian","Penjualan Produk","Target Mitra","Target KAE","Omset Bulanan Info","Mitra","Produk","KAE","Segmen","Wilayah","Status Belanja","Reaktivasi KAE"]
+annotation PBI_QueryOrder = ["BaseUrl","ApiKey","fnApiTabel","Ukuran","Omset Harian","Penjualan Produk","Target Mitra","Target KAE","Omset Bulanan Info","Mitra","Produk","KAE","Segmen","Wilayah","Status Belanja","Reaktivasi KAE","Pilihan Analisa","Komponen Jembatan"]
 
 ref table Ukuran
 ref table 'Omset Harian'
@@ -35,6 +35,8 @@ ref table Kalender
 ref table Wilayah
 ref table 'Status Belanja'
 ref table 'Reaktivasi KAE'
+ref table 'Pilihan Analisa'
+ref table 'Komponen Jembatan'
 
 ref cultureInfo en-US
 

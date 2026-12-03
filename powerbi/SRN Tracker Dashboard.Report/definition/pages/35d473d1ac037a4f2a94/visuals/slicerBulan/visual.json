@@ -4,10 +4,10 @@
   "position": {
     "x": 1150,
     "y": 22,
-    "z": 21,
+    "z": 11000,
     "height": 68,
     "width": 230,
-    "tabOrder": 21
+    "tabOrder": 11000
   },
   "visual": {
     "visualType": "slicer",
@@ -156,7 +156,7 @@
                 "Version": 2,
                 "From": [
                   {
-                    "Name": "t",
+                    "Name": "k",
                     "Entity": "Kalender",
                     "Type": 0
                   }
@@ -170,7 +170,7 @@
                             "Column": {
                               "Expression": {
                                 "SourceRef": {
-                                  "Source": "t"
+                                  "Source": "k"
                                 }
                               },
                               "Property": "Label Bulan"
@@ -312,11 +312,11 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
     "syncGroup": {
       "groupName": "Label Bulan",
       "fieldChanges": true,
       "filterChanges": true
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

@@ -1,0 +1,30 @@
+table 'Pilihan Analisa'
+	lineageTag: 8f985f58-1457-4709-b35e-fdc2750dd6dd
+
+	column pilihan
+		dataType: string
+		lineageTag: 398915fe-4d2c-4590-9ff0-097a4558a6c2
+		summarizeBy: none
+		sourceColumn: pilihan
+		sortByColumn: urutan
+
+	column urutan
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 9a1c5ab2-f9ec-4793-9be7-84ab3753f7d9
+		summarizeBy: none
+		sourceColumn: urutan
+
+	partition 'Pilihan Analisa' = m
+		mode: import
+		source =
+				let
+				    Daftar = #table(type table [pilihan = text, urutan = Int64.Type], {
+				        {"Omset bulan ini", 1}, {"Omset bln lalu (tgl sama)", 2}, {"Penurunan vs bln lalu", 3}, {"Kenaikan vs bln lalu", 4}
+				    })
+				in
+				    Daftar
+
+	annotation PBI_ResultType = Table
+

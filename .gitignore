@@ -37,3 +37,6 @@ Thumbs.db
 
 # Rekap kerja Target Bulanan (bukan bagian aplikasi, gak perlu ke GitHub)
 /weekly-plan-rekap/
+
+# Laporan Excel hasil analisa (berisi data mitra, gak perlu ke GitHub)
+/laporan-analisa/
