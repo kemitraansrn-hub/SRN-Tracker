@@ -42,13 +42,24 @@ class ImportController extends Controller
 
     public function index(): View
     {
-        return view('import.index', [
+        return view('import.index', $this->indexViewData(null));
+    }
+
+    /**
+     * Semua variabel yang dibutuhkan view import.index. Dipakai juga sama
+     * halaman konfirmasi "timpa?" (harian & historis) — dulu 2 halaman itu
+     * nyusun array sendiri dan kelewat $perpackConfigured, bikin error 500
+     * tiap upload file yang periodenya sudah ada datanya (2026-12-02).
+     */
+    private function indexViewData(?array $pending): array
+    {
+        return [
             'history' => ImportBatch::with('uploader')->latest()->limit(15)->get(),
-            'pending' => null,
+            'pending' => $pending,
             'perpackConfigured' => app(\App\Services\PerpackApiClient::class)->isConfigured(),
             'omsetHariIni' => Order::omsetHariIni(),
             'jumlahOrderHariIni' => Order::jumlahOrderHariIni(),
-        ]);
+        ];
     }
 
     public function sync(PerpackOrderSyncService $syncer): RedirectResponse
@@ -94,7 +105,7 @@ class ImportController extends Controller
 
         if ($existing) {
             $token = (string) \Illuminate\Support\Str::uuid();
-            Cache::put('import_pending_'.$token, [
+            Cache::store('file')->put('import_pending_'.$token, [
                 'jenis' => 'order_harian',
                 'parsed' => $parsed,
                 'filename' => $file->getClientOriginalName(),
@@ -106,16 +117,13 @@ class ImportController extends Controller
                 ->with('uploader')
                 ->first();
 
-            return view('import.index', [
-                'history' => ImportBatch::with('uploader')->latest()->limit(15)->get(),
-                'pending' => [
-                    'jenis' => 'order_harian',
-                    'token' => $token,
-                    'tanggal_data' => $parsed['tanggal_data'],
-                    'jumlah_baris_baru' => $parsed['jumlah_baris'],
-                    'last_batch' => $lastBatch,
-                ],
-            ]);
+            return view('import.index', $this->indexViewData([
+                'jenis' => 'order_harian',
+                'token' => $token,
+                'tanggal_data' => $parsed['tanggal_data'],
+                'jumlah_baris_baru' => $parsed['jumlah_baris'],
+                'last_batch' => $lastBatch,
+            ]));
         }
 
         $batch = $this->orderImporter->commit($parsed, $request->user(), $file->getClientOriginalName(), replace: false);
@@ -143,23 +151,20 @@ class ImportController extends Controller
 
         if ($existingCount > 0) {
             $token = (string) \Illuminate\Support\Str::uuid();
-            Cache::put('import_pending_'.$token, [
+            Cache::store('file')->put('import_pending_'.$token, [
                 'jenis' => 'order_historis',
                 'parsed' => $parsed,
                 'filename' => $file->getClientOriginalName(),
             ], now()->addMinutes(30));
 
-            return view('import.index', [
-                'history' => ImportBatch::with('uploader')->latest()->limit(15)->get(),
-                'pending' => [
-                    'jenis' => 'order_historis',
-                    'token' => $token,
-                    'tanggal_mulai' => $parsed['tanggal_mulai'],
-                    'tanggal_selesai' => $parsed['tanggal_selesai'],
-                    'existing_count' => $existingCount,
-                    'jumlah_baris_baru' => $parsed['jumlah_baris'],
-                ],
-            ]);
+            return view('import.index', $this->indexViewData([
+                'jenis' => 'order_historis',
+                'token' => $token,
+                'tanggal_mulai' => $parsed['tanggal_mulai'],
+                'tanggal_selesai' => $parsed['tanggal_selesai'],
+                'existing_count' => $existingCount,
+                'jumlah_baris_baru' => $parsed['jumlah_baris'],
+            ]));
         }
 
         $batch = $this->orderImporter->commitHistoris($parsed, $request->user(), $file->getClientOriginalName(), replace: false);
@@ -191,7 +196,7 @@ class ImportController extends Controller
         }
 
         $token = (string) \Illuminate\Support\Str::uuid();
-        Cache::put('import_pending_'.$token, [
+        Cache::store('file')->put('import_pending_'.$token, [
             'jenis' => 'target_bulanan',
             'rows' => $parsed['rows'],
             'has_kode_column' => $parsed['has_kode_column'],
@@ -211,7 +216,7 @@ class ImportController extends Controller
      */
     public function previewTargetBulanan(string $token, Request $request): View|RedirectResponse
     {
-        $cached = Cache::get('import_pending_'.$token);
+        $cached = Cache::store('file')->get('import_pending_'.$token);
 
         if (! $cached || ($cached['jenis'] ?? null) !== 'target_bulanan') {
             return redirect()->route('import.index')
@@ -273,7 +278,7 @@ class ImportController extends Controller
         $request->validate(['confirm_token' => ['required', 'string']]);
 
         $cacheKey = 'import_pending_'.$request->input('confirm_token');
-        $cached = Cache::get($cacheKey);
+        $cached = Cache::store('file')->get($cacheKey);
 
         if (! $cached) {
             return redirect()->route('import.index')
@@ -282,7 +287,7 @@ class ImportController extends Controller
 
         if (($cached['jenis'] ?? 'order_harian') === 'target_bulanan') {
             $result = $this->targetImporter->commit($cached['rows'], $cached['bulan'], $cached['tahun'], $request->user(), $cached['filename']);
-            Cache::forget($cacheKey);
+            Cache::store('file')->forget($cacheKey);
 
             $periode = \Carbon\Carbon::create($cached['tahun'], $cached['bulan'])->translatedFormat('F Y');
             $jumlahSkip = count($result['skipped']);
@@ -305,14 +310,14 @@ class ImportController extends Controller
         if (($cached['jenis'] ?? 'order_harian') === 'order_historis') {
             set_time_limit(0);
             $batch = $this->orderImporter->commitHistoris($cached['parsed'], $request->user(), $cached['filename'], replace: true);
-            Cache::forget($cacheKey);
+            Cache::store('file')->forget($cacheKey);
 
             return redirect()->route('import.index')
                 ->with('status', 'Periode '.\Carbon\Carbon::parse($cached['parsed']['tanggal_mulai'])->format('d/m/Y').' s/d '.\Carbon\Carbon::parse($cached['parsed']['tanggal_selesai'])->format('d/m/Y').' berhasil ditimpa dengan file baru ('.$batch->jumlah_baris.' baris).');
         }
 
         $batch = $this->orderImporter->commit($cached['parsed'], $request->user(), $cached['filename'], replace: true);
-        Cache::forget($cacheKey);
+        Cache::store('file')->forget($cacheKey);
 
         return redirect()->route('import.index')
             ->with('status', 'Data tanggal '.$batch->tanggal_data->format('d/m/Y').' berhasil ditimpa dengan file baru ('.$batch->jumlah_baris.' baris).');

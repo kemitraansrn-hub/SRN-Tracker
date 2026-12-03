@@ -344,6 +344,15 @@ class OrderImportService
             $orderIdByNoOrder[$joinKey] = $order->id;
         }
 
+        // 2026-12-02: dulu tiap baris detail = 1 INSERT + sampai 2 UPDATE ke
+        // order-nya (±7.500 query buat file 1 bulan), bikin import historis
+        // error 500 di production. Sekarang item dikumpulin lalu di-insert
+        // per 500 baris, dan kae_code/id_channel di-update SEKALI per order
+        // (nilai terakhir yang terisi tetap menang, sama kayak dulu).
+        $itemRows = [];
+        $orderUpdates = [];
+        $now = now();
+
         foreach ($parsed['items'] as $row) {
             $joinKey = ($row['id_transaksi'] ?? null) ?: ($row['id_transaksi_perpack'] ?? null);
             $orderId = $orderIdByNoOrder[$joinKey ?? ''] ?? null;
@@ -352,7 +361,7 @@ class OrderImportService
                 continue;
             }
 
-            $mitra = $this->resolveMitra(
+            $this->resolveMitra(
                 $row['reseller'],
                 $row['name'] ?? $row['reseller'],
                 $row['address'] ?? null,
@@ -364,7 +373,7 @@ class OrderImportService
                 ? $this->resolveProduk($row['brand'] ?? 'Lainnya', $row['produk'], $sku)
                 : null;
 
-            OrderItem::create([
+            $itemRows[] = [
                 'order_id' => $orderId,
                 'produk_id' => $produk?->id,
                 'brand' => $row['brand'] ?? null,
@@ -373,14 +382,24 @@ class OrderImportService
                 'qty' => $row['qty'] ?? 0,
                 'harga' => $row['harga'] ?? null,
                 'subtotal' => $row['total'] ?? 0,
-            ]);
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
 
             if (isset($row['id_salesman']) && $row['id_salesman']) {
-                Order::where('id', $orderId)->update(['kae_code' => $row['id_salesman']]);
+                $orderUpdates[$orderId]['kae_code'] = $row['id_salesman'];
             }
             if (isset($row['id_channel']) && $row['id_channel']) {
-                Order::where('id', $orderId)->update(['id_channel' => $row['id_channel']]);
+                $orderUpdates[$orderId]['id_channel'] = $row['id_channel'];
             }
+        }
+
+        foreach (array_chunk($itemRows, 500) as $chunk) {
+            OrderItem::insert($chunk);
+        }
+
+        foreach ($orderUpdates as $orderId => $values) {
+            Order::where('id', $orderId)->update($values);
         }
     }
 
