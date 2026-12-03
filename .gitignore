@@ -40,3 +40,6 @@ Thumbs.db
 
 # Laporan Excel hasil analisa (berisi data mitra, gak perlu ke GitHub)
 /laporan-analisa/
+
+# Layout HP Power BI yang ditunda (dipindah dari folder report supaya tidak ikut ter-Publish)
+/powerbi-layout-hp/
