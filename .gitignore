@@ -43,3 +43,6 @@ Thumbs.db
 
 # Layout HP Power BI yang ditunda (dipindah dari folder report supaya tidak ikut ter-Publish)
 /powerbi-layout-hp/
+
+# File kontak HP mitra (data pribadi, jangan ke GitHub)
+/kontak-mitra/

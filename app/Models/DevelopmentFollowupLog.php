@@ -145,21 +145,21 @@ class DevelopmentFollowupLog extends Model
             return 0;
         }
 
-        $titikBatasTerakhir = null;
-        foreach ($logs as $log) {
-            $iniTitikBatas = $log->status_followup === self::STATUS_RESET_MANUAL
-                || (self::adalahPemicuRedZone($log->status_followup) && self::sudahBelanjaSetelah($mitraId, $log->tanggal_fu));
-
-            if ($iniTitikBatas) {
-                $titikBatasTerakhir = $log->tanggal_fu;
-            }
+        // Baris Reset dipotong berdasarkan URUTAN, bukan tanggal -- follow-up
+        // yang dicatat di hari yang SAMA sesudah Reset/Pulihkan tetap
+        // kehitung (2026-12-04, sebelumnya kelewat jadi "FU 1" dobel).
+        $posisiReset = $logs->keys()->filter(fn ($i) => $logs[$i]->status_followup === self::STATUS_RESET_MANUAL)->last();
+        if ($posisiReset !== null) {
+            $logs = $logs->slice($posisiReset + 1);
         }
 
-        $logsSetelahBatas = $titikBatasTerakhir === null
-            ? $logs
-            : $logs->filter(fn ($l) => $l->tanggal_fu->gt($titikBatasTerakhir));
+        $tanggalLulusTerakhir = $logs
+            ->filter(fn ($l) => self::adalahPemicuRedZone($l->status_followup) && self::sudahBelanjaSetelah($mitraId, $l->tanggal_fu))
+            ->last()?->tanggal_fu;
 
-        return $logsSetelahBatas->where('status_followup', '!=', self::STATUS_RESET_MANUAL)->count();
+        return $tanggalLulusTerakhir === null
+            ? $logs->count()
+            : $logs->filter(fn ($l) => $l->tanggal_fu->gt($tanggalLulusTerakhir))->count();
     }
 
     /**
@@ -171,7 +171,10 @@ class DevelopmentFollowupLog extends Model
      */
     public static function buatResetManual(int $mitraId, string $tahap, int $userId, ?string $catatan): self
     {
-        $tanggal = now();
+        // Penanda ini harus jadi log TERAKHIR -- kalau ada follow-up yang
+        // tanggalnya kecatat di masa depan, ikut tanggal itu.
+        $tanggalLogTerakhir = self::where('mitra_id', $mitraId)->where('tahap', $tahap)->max('tanggal_fu');
+        $tanggal = $tanggalLogTerakhir ? now()->max(Carbon::parse($tanggalLogTerakhir)) : now();
 
         return self::create([
             'tanggal_fu' => $tanggal,

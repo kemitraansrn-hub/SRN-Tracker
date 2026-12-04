@@ -134,7 +134,12 @@ class DevelopmentFollowupLogController extends Controller
                 'kae' => $m->kae_code ? ($kaeMap[$m->kae_code] ?? $m->kae_code) : null,
                 'segmen' => $segmenMap[$m->id] ?? null,
                 'logs' => $logs,
-                'statusTerakhir' => $logs->last()->status_followup ?? 'Belum FU',
+                // Habis "Pulihkan" dari Red Zone (log terakhir = Reset) =
+                // mulai dari nol lagi, jadi ikut filter "Belum FU".
+                'statusTerakhir' => match ($status = $logs->last()?->status_followup) {
+                    null, DevelopmentFollowupLog::STATUS_RESET_MANUAL => 'Belum FU',
+                    default => $status,
+                },
                 // Selalu false di sini -- mitra yang sedang Red Zone udah
                 // di-exclude total dari $mitraList di atas (2026-12-01,
                 // "pindah" ke menu Red Zone), field ini dipertahankan cuma
@@ -297,6 +302,46 @@ class DevelopmentFollowupLogController extends Controller
         return back()->with('status', 'Hitungan Follow Up '.$mitra->nama.' direset ke FU 1.');
     }
 
+    /**
+     * Tombol "Pulihkan" di menu Red Zone (2026-12-04) — mitra keluar dari
+     * Red Zone tahap itu dan balik bisa di-follow-up mulai FU 1. Histori +
+     * bukti chat lama TETAP tersimpan (cuma nambah baris penanda Reset).
+     * Scope-nya SAMA dengan daftar di RedZoneController::baris() (bukan
+     * scopedMitra()), biar semua baris yang tampil di situ bisa dipulihkan.
+     */
+    public function storePulihkan(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        $data = $request->validate([
+            'mitra_id' => ['required', 'exists:mitra,id'],
+            'tahap' => ['required', 'in:'.implode(',', array_keys(DevelopmentFollowupLog::TAHAP_LABEL))],
+        ]);
+        $tahap = $data['tahap'];
+
+        $mitra = Mitra::when($user->role === 'kae', fn ($q) => $q->where('kae_code', $user->kae_code))
+            ->findOrFail($data['mitra_id']);
+
+        // Klik dobel / halaman basi -- jangan bikin penanda kedua.
+        if (! DevelopmentFollowupLog::mitraIdsSedangRedZone($tahap)->contains($mitra->id)) {
+            return back()->with('status', $mitra->nama.' sudah tidak ada di Red Zone.');
+        }
+
+        DevelopmentFollowupLog::buatResetManual($mitra->id, $tahap, $user->id, 'Dipulihkan dari Red Zone');
+
+        if (! $this->scopedMitraBisaDifollowup($user, $tahap)->whereKey($mitra->id)->exists()) {
+            return back()->with('status', $mitra->nama.' dikeluarkan dari Red Zone, tapi tidak tampil di menu follow up karena sudah Profiling, segmen Pareto/RTP, tidak aktif, atau tidak ada di Weekly Plan.');
+        }
+
+        $menu = match ($tahap) {
+            DevelopmentFollowupLog::TAHAP_SET_UP_LMS => 'Set Up LMS',
+            DevelopmentFollowupLog::TAHAP_TRACKING_PERFORMANCE => 'Tracking Performance (Stand in Line)',
+            default => 'Follow Up Development',
+        };
+
+        return back()->with('status', $mitra->nama.' dipulihkan, bisa di-follow up lagi mulai FU 1 di menu '.$menu.'.');
+    }
+
     public function edit(Request $request, DevelopmentFollowupLog $followupLog): View
     {
         return view('development-followup.form', [
@@ -445,7 +490,9 @@ class DevelopmentFollowupLogController extends Controller
         $row = 2;
         foreach ($rows as $r) {
             $m = $r->mitra;
-            $lastLog = $r->logs->last();
+            // Penanda Reset/Pulihkan bukan follow-up beneran, gak ikut dihitung.
+            $logsFu = $r->logs->where('status_followup', '!=', DevelopmentFollowupLog::STATUS_RESET_MANUAL);
+            $lastLog = $logsFu->last();
 
             $sheet->fromArray([
                 $m->kode_mitra,
@@ -456,7 +503,7 @@ class DevelopmentFollowupLogController extends Controller
                 $r->kae,
                 $r->statusTerakhir,
                 $r->sedangRedZone ? 'Ya' : '-',
-                $r->logs->count(),
+                $logsFu->count(),
                 $lastLog?->tanggal_fu?->format('d/m/Y'),
                 $lastLog?->alasan_kendala,
                 $lastLog?->catatan,

@@ -34,7 +34,7 @@
         <div class="table-scroll" style="max-height:none; overflow-y:visible;">
             <table>
                 <thead>
-                    <tr><th>Kode Mitra</th><th>Nama Mitra</th><th>KAE</th><th>Follow Up Terakhir</th></tr>
+                    <tr><th>Kode Mitra</th><th>Nama Mitra</th><th>KAE</th><th>Follow Up Terakhir</th><th></th></tr>
                 </thead>
                 <tbody>
                     @forelse ($profiling as $r)
@@ -43,9 +43,10 @@
                             <td style="font-weight:600;"><a href="{{ route('mitra.show', $r->mitra) }}" style="color:var(--ink); text-decoration:none;">{{ $r->mitra->nama }}</a></td>
                             <td>{{ $r->kae ?? '—' }}</td>
                             <td>{!! $kotakFu($r->lastLog) !!}</td>
+                            <td style="white-space:nowrap;">@include('red-zone._pulihkan', ['mitra' => $r->mitra, 'tahap' => 'profiling'])</td>
                         </tr>
                     @empty
-                        <tr><td colspan="4" style="color:var(--ink-muted);">Belum ada mitra Red Zone di tahap Profiling.</td></tr>
+                        <tr><td colspan="5" style="color:var(--ink-muted);">Belum ada mitra Red Zone di tahap Profiling.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -60,7 +61,7 @@
         <div class="table-scroll" style="max-height:none; overflow-y:visible;">
             <table>
                 <thead>
-                    <tr><th>Kode Mitra</th><th>Nama Mitra</th><th>KAE</th><th>Berhenti di Langkah</th><th>Follow Up Terakhir</th></tr>
+                    <tr><th>Kode Mitra</th><th>Nama Mitra</th><th>KAE</th><th>Berhenti di Langkah</th><th>Follow Up Terakhir</th><th></th></tr>
                 </thead>
                 <tbody>
                     @forelse ($setUpLms as $r)
@@ -76,9 +77,10 @@
                                 @endforelse
                             </td>
                             <td>{!! $kotakFu($r->lastLog) !!}</td>
+                            <td style="white-space:nowrap;">@include('red-zone._pulihkan', ['mitra' => $r->mitra, 'tahap' => 'set_up_lms'])</td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" style="color:var(--ink-muted);">Belum ada mitra Red Zone di tahap Set Up LMS.</td></tr>
+                        <tr><td colspan="6" style="color:var(--ink-muted);">Belum ada mitra Red Zone di tahap Set Up LMS.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -93,7 +95,7 @@
         <div class="table-scroll" style="max-height:none; overflow-y:visible;">
             <table>
                 <thead>
-                    <tr><th>Kode Mitra</th><th>Nama Mitra</th><th>KAE</th><th>Follow Up Terakhir</th></tr>
+                    <tr><th>Kode Mitra</th><th>Nama Mitra</th><th>KAE</th><th>Follow Up Terakhir</th><th></th></tr>
                 </thead>
                 <tbody>
                     @forelse ($trackingPerformance as $r)
@@ -102,9 +104,10 @@
                             <td style="font-weight:600;"><a href="{{ route('mitra.show', $r->mitra) }}" style="color:var(--ink); text-decoration:none;">{{ $r->mitra->nama }}</a></td>
                             <td>{{ $r->kae ?? '—' }}</td>
                             <td>{!! $kotakFu($r->lastLog) !!}</td>
+                            <td style="white-space:nowrap;">@include('red-zone._pulihkan', ['mitra' => $r->mitra, 'tahap' => 'tracking_performance'])</td>
                         </tr>
                     @empty
-                        <tr><td colspan="4" style="color:var(--ink-muted);">Belum ada mitra Red Zone di tahap Tracking Performance.</td></tr>
+                        <tr><td colspan="5" style="color:var(--ink-muted);">Belum ada mitra Red Zone di tahap Tracking Performance.</td></tr>
                     @endforelse
                 </tbody>
             </table>
