@@ -654,7 +654,7 @@ class DashboardController extends Controller
         $kpiRows = collect([
             ['label' => 'LMS Set Up', 'target' => 75, 'ach' => $rasio($lmsLengkap, $totalMitraProfiling),
                 'hint' => "{$lmsLengkap} LMS Lengkap dari {$totalMitraProfiling} Profiling"],
-            ['label' => 'Profiling Mitra', 'target' => 100, 'ach' => $rasio($totalMitraProfiling, $rosterWeeklyPlanIds->count()),
+            ['label' => 'Profiling Mitra', 'target' => 75, 'ach' => $rasio($totalMitraProfiling, $rosterWeeklyPlanIds->count()),
                 'hint' => "{$totalMitraProfiling} Profiling dari {$rosterWeeklyPlanIds->count()} mitra"],
             ['label' => 'Partner Performance Monitoring Rate', 'target' => 75, 'ach' => $rasio($totalMitraUnikTp, $lmsLengkap),
                 'hint' => "{$totalMitraUnikTp} upload Tracking Performance dari {$lmsLengkap} LMS Lengkap"],
