@@ -213,12 +213,13 @@ class ForecastController extends Controller
         // perusahaan-wide, gak bisa diatribusikan ke 1 segmen) -- di sini
         // cuma ditampilkan biar Best Estimate perusahaan konsisten sama
         // yang di Dashboard, gak ada input terpisah di halaman ini.
-        $omsetParsial = $user->canViewAll() ? OmsetParsial::forPeriode($bulan, $tahun) : null;
-        $parsialJumlah = (float) ($omsetParsial->jumlah ?? 0);
+        $omsetParsial = $user->canViewAll() ? OmsetParsial::periode($bulan, $tahun) : collect();
+        $parsialJumlah = (float) $omsetParsial->sum('jumlah');
         $bestEstimateVsCompany = $companyTarget ? [
             'target' => $companyTarget,
             'best_estimate' => $totalRow['best_estimate'] + $parsialJumlah,
-            'parsial' => $omsetParsial,
+            'parsial' => $omsetParsial->isEmpty() ? null : $omsetParsial,
+            'parsial_total' => $parsialJumlah,
             'pct' => round(($totalRow['best_estimate'] + $parsialJumlah) / $companyTarget * 100, 1),
         ] : null;
 

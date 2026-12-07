@@ -94,28 +94,36 @@
                 </div>
                 @if (auth()->user()->canViewAll())
                     <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--line);">
-                        @if ($omsetParsial)
-                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                                <span style="font-size:11.5px; color:var(--ink-muted);">Parsial (manual){{ $omsetParsial->keterangan ? ' — '.$omsetParsial->keterangan : '' }}</span>
-                                <span class="tnum" style="font-size:12.5px; font-weight:600;">{{ $rp($omsetParsial->jumlah) }}</span>
+                        @foreach ($omsetParsial as $p)
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; {{ $loop->first ? '' : 'margin-top:4px;' }}">
+                                <span style="font-size:11.5px; color:{{ $p->kae_code ? 'var(--ink-muted)' : 'var(--critical)' }}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="{{ $p->keterangan }}">Parsial {{ $p->kaeNama() }}{{ $p->keterangan ? ' — '.$p->keterangan : '' }}</span>
+                                <span style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                                    <span class="tnum" style="font-size:12.5px; font-weight:600;">{{ $rp($p->jumlah) }}</span>
+                                    @if (auth()->user()->role === 'admin')
+                                        @if ($p->kae_code)
+                                            <button type="button" class="btn" style="width:auto; font-size:10.5px; padding:2px 7px;" onclick="openOmsetParsialModal(@js($p->kae_code), {{ (float) $p->jumlah }}, @js($p->keterangan ?? ''))">Edit</button>
+                                        @endif
+                                        <form method="POST" action="{{ route('omset-parsial.destroy') }}" onsubmit="return confirm(@js('Hapus Parsial '.$p->kaeNama().'? Lakukan ini kalau ordernya sudah masuk sistem, biar angkanya gak dobel.'));" style="margin:0;">
+                                            @csrf
+                                            @method('DELETE')
+                                            <input type="hidden" name="id" value="{{ $p->id }}">
+                                            <input type="hidden" name="bulan" value="{{ $bulanIni }}">
+                                            <input type="hidden" name="tahun" value="{{ $tahunIni }}">
+                                            <button type="submit" class="btn btn-danger" style="width:auto; font-size:10.5px; padding:2px 7px;">Hapus</button>
+                                        </form>
+                                    @endif
+                                </span>
                             </div>
-                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:4px;">
+                        @endforeach
+                        @if ($omsetParsial->isNotEmpty())
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:6px;">
                                 <span style="font-size:12px; color:var(--ink); font-weight:700;">Total (Real + Parsial)</span>
-                                <span class="tnum" style="font-size:13.5px; font-weight:700;">{{ $rp($mtdIni + $omsetParsial->jumlah) }}</span>
+                                <span class="tnum" style="font-size:13.5px; font-weight:700;">{{ $rp($mtdIni + $omsetParsialTotal) }}</span>
                             </div>
                         @endif
                         @if (auth()->user()->role === 'admin')
                             <div style="margin-top:8px; display:flex; gap:6px;">
-                                <button type="button" class="btn" style="width:auto; font-size:11px; padding:4px 9px;" onclick="openOmsetParsialModal({{ $omsetParsial->jumlah ?? 0 }}, '{{ addslashes($omsetParsial->keterangan ?? '') }}')">{{ $omsetParsial ? 'Edit Parsial' : '+ Tambah Parsial' }}</button>
-                                @if ($omsetParsial)
-                                    <form method="POST" action="{{ route('omset-parsial.destroy') }}" onsubmit="return confirm('Hapus angka Parsial bulan ini? Card akan kembali nampilin omset real database aja.');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <input type="hidden" name="bulan" value="{{ $bulanIni }}">
-                                        <input type="hidden" name="tahun" value="{{ $tahunIni }}">
-                                        <button type="submit" class="btn btn-danger" style="width:auto; font-size:11px; padding:4px 9px;">Hapus</button>
-                                    </form>
-                                @endif
+                                <button type="button" class="btn" style="width:auto; font-size:11px; padding:4px 9px;" onclick="openOmsetParsialModal('', 0, '')">+ Tambah Parsial</button>
                             </div>
                         @endif
                     </div>
@@ -1109,12 +1117,21 @@
             <div class="modal-box">
                 <div class="modal-title">Omset Parsial — {{ \Carbon\Carbon::create($tahunIni, $bulanIni, 1)->translatedFormat('F Y') }}</div>
                 <div style="font-size:11.5px; color:var(--ink-muted); margin-bottom:14px; line-height:1.6;">
-                    Angka manual buat jelasin omset yang sebetulnya sudah ada tapi belum masuk database (masih parsial). Cuma nambahin tampilan di card "MTD vs Bulan Lalu", gak ngaruh ke data Order/Target/Komit Tracker, dll. Angkanya di-lock per bulan — kalau sudah ganti bulan, mulai dari 0 lagi, angka bulan ini tetap tersimpan.
+                    Angka manual buat jelasin omset yang sebetulnya sudah ada tapi belum masuk database (masih parsial), dicatat per KAE (ikut dihitung ke KPI KAE itu). Kalau KAE yang dipilih sudah punya angka bulan ini, angkanya diganti. Hapus begitu ordernya sudah masuk sistem. Cuma nambahin tampilan di card "MTD vs Bulan Lalu", gak ngaruh ke data Order/Target/Komit Tracker, dll. Angkanya di-lock per bulan — kalau sudah ganti bulan, mulai dari 0 lagi, angka bulan ini tetap tersimpan.
                 </div>
                 <form method="POST" action="{{ route('omset-parsial.update') }}">
                     @csrf
                     <input type="hidden" name="bulan" value="{{ $bulanIni }}">
                     <input type="hidden" name="tahun" value="{{ $tahunIni }}">
+                    <div class="field">
+                        <label>KAE</label>
+                        <select name="kae_code" id="omset-parsial-kae" required>
+                            <option value="">— Pilih KAE —</option>
+                            @foreach (\App\Models\User::kaeNameMap() as $kode => $nama)
+                                <option value="{{ $kode }}">{{ $nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                     <div class="field">
                         <label>Jumlah (Rp)</label>
                         <input type="number" step="0.01" min="0" name="jumlah" id="omset-parsial-jumlah" required>
@@ -1131,7 +1148,8 @@
             </div>
         </div>
         <script>
-            function openOmsetParsialModal(jumlah, keterangan) {
+            function openOmsetParsialModal(kae, jumlah, keterangan) {
+                document.getElementById('omset-parsial-kae').value = kae;
                 document.getElementById('omset-parsial-jumlah').value = jumlah > 0 ? jumlah : '';
                 document.getElementById('omset-parsial-keterangan').value = keterangan;
                 document.getElementById('modal-omset-parsial').style.display = 'flex';

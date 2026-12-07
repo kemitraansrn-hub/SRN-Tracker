@@ -209,7 +209,9 @@ class PowerBiController extends Controller
 
         $parsial = DB::table('omset_parsials')
             ->whereRaw('(tahun * 100 + bulan) BETWEEN ? AND ?', [$this->ym($start), $this->ym($end)])
-            ->get(['tahun', 'bulan', 'jumlah'])
+            ->groupBy('tahun', 'bulan')
+            ->selectRaw('tahun, bulan, SUM(jumlah) as jumlah')
+            ->get()
             ->mapWithKeys(fn ($r) => [sprintf('%04d-%02d-01', $r->tahun, $r->bulan) => (float) $r->jumlah]);
 
         $rows = [];

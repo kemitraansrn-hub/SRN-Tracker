@@ -39,7 +39,9 @@ class DashboardController extends Controller
 
         $canViewAll = $user->canViewAll();
         $kaeCode = $canViewAll ? null : $user->kae_code;
-        $omsetParsial = $canViewAll ? OmsetParsial::forPeriode($now->month, $now->year) : null;
+        // Sejak 2026-12-05 parsial per KAE -- card Dashboard nampilin rincian per KAE + totalnya.
+        $omsetParsial = $canViewAll ? OmsetParsial::periode($now->month, $now->year) : collect();
+        $omsetParsialTotal = (float) $omsetParsial->sum('jumlah');
 
         // Card "Omset Hari Ini" -- buat cek cepat habis klik Synchronize di
         // menu Import Data, apakah data yang masuk hari itu sudah sesuai.
@@ -95,7 +97,7 @@ class DashboardController extends Controller
         // permintaan eksplisit 2026-10-16. $omsetParsial null kalau belum
         // diisi admin atau yang lihat bukan canViewAll, jadi otomatis balik
         // ke omset real polos kayak sebelumnya.
-        $mtdIniTermasukParsial = $mtdIniDipotong + (float) ($omsetParsial?->jumlah ?? 0);
+        $mtdIniTermasukParsial = $mtdIniDipotong + $omsetParsialTotal;
         $mtdGrowthPct = $mtdLalu > 0 ? round((($mtdIniTermasukParsial - $mtdLalu) / $mtdLalu) * 100, 1) : null;
 
         $adaTargetBulanIni = TargetBulanan::where('bulan', $now->month)->where('tahun', $now->year)->exists();
@@ -278,6 +280,7 @@ class DashboardController extends Controller
             'mtdGrowthPct' => $mtdGrowthPct,
             'dayCap' => $dayCap,
             'omsetParsial' => $omsetParsial,
+            'omsetParsialTotal' => $omsetParsialTotal,
             'omsetHariIni' => $omsetHariIni,
             'jumlahOrderHariIni' => $jumlahOrderHariIni,
             'totalOmsetBulanIni' => $totalOmsetBulanIni,
