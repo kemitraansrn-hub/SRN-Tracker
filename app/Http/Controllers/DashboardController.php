@@ -646,29 +646,9 @@ class DashboardController extends Controller
 
         $totalPctProfiling = $rosterWeeklyPlanIds->count() > 0 ? round($totalMitraProfiling / $rosterWeeklyPlanIds->count() * 100, 1) : null;
 
-        // --- KPI Kae Development (2026-12-02), ditampilkan di menu KPI
-        // (KpiController), bukan di Dashboard. Target & bobot SENGAJA
-        // dipatok di sini (keputusan user, belum perlu form). ACH = rasio
-        // "dari tahap atas" sama persis dengan persen funnel; Revenue = %
-        // pencapaian Komit Tracker (total omset / total komit, rupiah).
-        // KPI tiap baris = min(ACH / Target, 1) x Bobot.
-        $rasio = fn ($a, $b) => $b > 0 ? $a / $b * 100 : 0.0;
-        $lmsLengkap = $lmsStatusCounts->get('Lengkap', 0);
-        $kpiRows = collect([
-            ['label' => 'LMS Set Up', 'target' => 75, 'ach' => $rasio($lmsLengkap, $totalMitraProfiling),
-                'hint' => "{$lmsLengkap} LMS Lengkap dari {$totalMitraProfiling} Profiling"],
-            ['label' => 'Profiling Mitra', 'target' => 75, 'ach' => $rasio($totalMitraProfiling, $rosterWeeklyPlanIds->count()),
-                'hint' => "{$totalMitraProfiling} Profiling dari {$rosterWeeklyPlanIds->count()} mitra"],
-            ['label' => 'Partner Performance Monitoring Rate', 'target' => 75, 'ach' => $rasio($totalMitraUnikTp, $lmsLengkap),
-                'hint' => "{$totalMitraUnikTp} upload Tracking Performance dari {$lmsLengkap} LMS Lengkap"],
-            ['label' => 'Revenue Success Rate', 'target' => 85, 'ach' => $rasio($totalAchGs, $totalKomitGs),
-                'hint' => 'Pencapaian Komit Tracker (omset ÷ komit)'],
-        ])->map(function ($r) {
-            $r['bobot'] = 25;
-            $r['kpi'] = $r['target'] > 0 ? min($r['ach'] / $r['target'], 1) * $r['bobot'] : 0.0;
-
-            return $r;
-        });
+        // KPI Kae Development dulu dihitung di sini (target dipatok); sejak
+        // KPI Tahap 2 (2026-12-07) pindah ke App\Services\KpiService
+        // (posisi per akhir bulan, target lewat Pengaturan KPI).
 
         return [
             'totalMitraWeeklyPlan' => $rosterWeeklyPlanIds->count(),
@@ -684,8 +664,6 @@ class DashboardController extends Controller
             'statusBelanjaLegend' => $statusBelanjaLegend,
             'statusBelanjaTotal' => $komitRosterIds->count(),
             'funnelStages' => $funnelStages,
-            'kpiRows' => $kpiRows,
-            'kpiTotal' => $kpiRows->sum('kpi'),
         ];
     }
 

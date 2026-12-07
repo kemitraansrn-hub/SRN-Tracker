@@ -31,7 +31,12 @@ class KpiPartnershipComplianceController extends Controller
      */
     public function index(Request $request): RedirectResponse
     {
-        return redirect()->route('kpi.index', $request->only(['bulan', 'tahun']));
+        // Sejak KPI Tahap 2 'tahun' di halaman KPI = tahun kuartal; tahun
+        // Partnership Compliance pakai 'tahun_pc'.
+        return redirect()->route('kpi.index', array_filter([
+            'bulan' => $request->input('bulan'),
+            'tahun_pc' => $request->input('tahun'),
+        ]));
     }
 
     /** Format Excel seragam dengan KPI lain di menu KPI (KpiController::downloadExcel()), 2026-12-02. */
