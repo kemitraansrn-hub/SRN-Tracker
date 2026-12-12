@@ -216,6 +216,7 @@ class KpiController extends Controller
         return match ($satuan) {
             'rupiah' => 'Rp '.number_format($nilai, 0, ',', '.'),
             'angka' => number_format($nilai, $nilai == floor($nilai) ? 0 : 1, ',', '.'),
+            'skala' => number_format($nilai, $nilai == floor($nilai) ? 0 : 2, ',', '.').' / 5',
             default => number_format($nilai, 2, ',', '.').'%',
         };
     }

@@ -100,6 +100,18 @@ class KpiService
             'revenue_success' => ['label' => 'Revenue Success Rate', 'satuan' => 'persen', 'default' => [85, 25], 'hint' => 'Pencapaian Komit Tracker (Total Ach ÷ Total Target Komit)'],
         ]];
 
+        // Admin Sales (KPI Tahap 3, 2026-12-07): 3 indikator, SEMUA isi
+        // manual (tidak ada datanya di sistem). Kepuasan tim Sales pakai
+        // skala 1-5 (target 5), sesuai Excel KPI SMT II 2026.
+        $jabatan['admin_sales'] = ['nama' => 'Admin Sales', 'kae_code' => null, 'user_id' => null, 'indikator' => [
+            'invoice_terinput' => ['label' => 'Jumlah Invoice Terinput', 'satuan' => 'persen', 'default' => [100, 50], 'manual' => true,
+                'hint' => 'Invoice yang diinput setiap hari sesuai deadline (isi manual)'],
+            'documentation_accuracy' => ['label' => 'Documentation Accuracy', 'satuan' => 'persen', 'default' => [100, 25], 'manual' => true,
+                'hint' => 'Dokumen sesuai SOP dari Reseller Management Lead (isi manual)'],
+            'kepuasan_sales' => ['label' => 'Kepuasan Tim Sales', 'satuan' => 'skala', 'default' => [5, 25], 'manual' => true,
+                'hint' => 'Rata-rata penilaian tim Sales terhadap kinerja Admin Sales, skala 1-5 (isi manual)'],
+        ]];
+
         return $jabatan;
     }
 

@@ -2,7 +2,7 @@
 
 @php
     $namaBulan = \App\Http\Controllers\KpiController::NAMA_BULAN;
-    $satuanLabel = ['rupiah' => 'Rp', 'angka' => 'mitra', 'persen' => '%'];
+    $satuanLabel = ['rupiah' => 'Rp', 'angka' => 'mitra', 'persen' => '%', 'skala' => 'skala 1-5'];
 @endphp
 
 @section('content')
@@ -77,7 +77,7 @@
                                             @if ($ind['manual'] ?? false)
                                                 <input type="number" step="any" min="0" max="1000" placeholder="belum diisi"
                                                     name="manual[{{ $jabatan }}][{{ $key }}]" value="{{ old("manual.$jabatan.$key", isset($manual[$jabatan][$key]) ? $manual[$jabatan][$key] + 0 : '') }}">
-                                                <div class="sub">%</div>
+                                                <div class="sub">{{ $satuanLabel[$ind['satuan']] }}</div>
                                             @else
                                                 <span class="sub">otomatis</span>
                                             @endif
